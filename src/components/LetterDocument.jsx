@@ -1,6 +1,6 @@
 import React from 'react';
 import { KopSurat } from './KopSurat';
-import { SignatureBlock } from './SignatureBlock';
+import { SignatureBlock, DualSignatureBlock } from './SignatureBlock';
 
 export const LetterDocument = React.forwardRef(function LetterDocument(
   {
@@ -11,7 +11,10 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
     bodyHtml = '',
     signatureMode = 'basah',
     styleConfig = {},
-    status = 'draft'
+    status = 'draft',
+    templateCode = '',
+    applicantName = '',
+    applicantSignature = ''
   },
   ref
 ) {
@@ -23,7 +26,9 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
   const marginBottom = Number(styleConfig.marginBottom ?? settings.default_margin_bottom ?? 30);
   const marginLeft = Number(styleConfig.marginLeft ?? settings.default_margin_left ?? 40);
   const textAlign = styleConfig.textAlign || 'justify';
-  const showKop = styleConfig.showKop !== false;
+  const isDtsen = templateCode === 'DTSEN' || Boolean(styleConfig.dualSignature);
+  const showKop = isDtsen ? false : styleConfig.showKop !== false;
+  const hideLetterNumber = isDtsen || Boolean(styleConfig.hideLetterNumber);
   const logoPosition = settings.kop_logo_position || styleConfig.logoPosition || 'left';
   const signatureAlign = styleConfig.signatureAlign || 'right';
   const contentRef = React.useRef(null);
@@ -50,6 +55,7 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
       className="a4-sheet relative mx-auto flex justify-center overflow-hidden"
       style={{
         height: '297mm',
+        backgroundColor: '#ffffff',
         color: '#000000'
       }}
     >
@@ -83,13 +89,19 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
       <KopSurat settings={settings} showKop={showKop} logoPosition={logoPosition} />
 
       {/* Judul dan Nomor Surat */}
-      <div className="text-center mt-4 mb-5">
-        <div className="inline-block font-bold uppercase tracking-wide underline underline-offset-4 text-[13pt]">
+      <div className="text-center mt-2 mb-4">
+        <div
+          className={`inline-block font-bold uppercase tracking-wide text-[12.5pt] ${
+            hideLetterNumber ? '' : 'underline underline-offset-4 text-[13pt]'
+          }`}
+        >
           {title}
         </div>
-        <div className="text-[11pt] mt-0.5 font-medium">
-          Nomor : {letterNumber || 'DRAFT / BELUM DITERBITKAN'}
-        </div>
+        {!hideLetterNumber && (
+          <div className="text-[11pt] mt-0.5 font-medium">
+            Nomor : {letterNumber || 'DRAFT / BELUM DITERBITKAN'}
+          </div>
+        )}
       </div>
 
       {/* Isi Surat */}
@@ -100,12 +112,22 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
       />
 
       {/* Area Tanggal & Tanda Tangan */}
-      <SignatureBlock
-        settings={settings}
-        dateStr={dateStr}
-        signatureMode={signatureMode}
-        alignment={signatureAlign}
-      />
+      {isDtsen ? (
+        <DualSignatureBlock
+          settings={settings}
+          dateStr={dateStr}
+          signatureMode={signatureMode}
+          applicantName={applicantName}
+          applicantSignature={applicantSignature}
+        />
+      ) : (
+        <SignatureBlock
+          settings={settings}
+          dateStr={dateStr}
+          signatureMode={signatureMode}
+          alignment={signatureAlign}
+        />
+      )}
       </div>
     </div>
   );

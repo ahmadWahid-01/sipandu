@@ -130,6 +130,15 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
 
+    CREATE TABLE IF NOT EXISTS region_populations (
+      code TEXT PRIMARY KEY,
+      level TEXT NOT NULL,
+      name TEXT NOT NULL,
+      population INTEGER NOT NULL,
+      dataset TEXT NOT NULL DEFAULT 'BPS',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours'))
+    );
+
     CREATE TABLE IF NOT EXISTS letter_revisions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       letter_id INTEGER NOT NULL,

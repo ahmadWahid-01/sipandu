@@ -1,5 +1,7 @@
 const express = require('express');
-const { requireAuth } = require('../middleware/auth');
+const { getDb } = require('../db');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { getJakartaParts } = require('../utils/date');
 
 const router = express.Router();
 const BPS_URL = 'https://geopenduduk.web.bps.go.id/api/indikator/1/nilai?level=Provinsi&dimensi=1';
@@ -51,21 +53,35 @@ async function fetchPopulation() {
   }
 }
 
-const BPS_LOCAL_REGIONS = {
-  regencies: [
-    { code: '35.23', name: 'KABUPATEN TUBAN', population: 1272898, dataset: 'BPS Kab. Tuban 2025' }
-  ],
-  districts: [
-    { code: '35.23.18', name: 'PALANG', population: 90382, dataset: 'BPS Kec. Palang Dalam Angka' }
-  ],
-  villages: [
-    { code: '35.23.18.2007', name: 'NGIMBANG', population: 4496, dataset: 'BPS / Profil Desa Ngimbang' }
-  ]
-};
+const DEFAULT_LOCAL_REGIONS = [
+  { code: '35.23', level: 'regency', name: 'KABUPATEN TUBAN', population: 1272898, dataset: 'BPS Kab. Tuban 2025' },
+  { code: '35.23.18', level: 'district', name: 'PALANG', population: 90382, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2007', level: 'village', name: 'NGIMBANG', population: 4496, dataset: 'BPS / Profil Desa Ngimbang' }
+];
+
+function getStoredRegionPopulations() {
+  const db = getDb();
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO region_populations (code, level, name, population, dataset, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const now = getJakartaParts(new Date()).isoDateTime;
+  for (const item of DEFAULT_LOCAL_REGIONS) {
+    insert.run(item.code, item.level, item.name, item.population, item.dataset, now);
+  }
+  const rows = db.prepare('SELECT code, level, name, population, dataset, updated_at FROM region_populations').all();
+  return {
+    regions: rows,
+    regencies: rows.filter((r) => r.level === 'regency'),
+    districts: rows.filter((r) => r.level === 'district'),
+    villages: rows.filter((r) => r.level === 'village')
+  };
+}
 
 router.get('/', requireAuth, async (req, res) => {
+  const localData = getStoredRegionPopulations();
   if (cachedPopulation && Date.now() - cachedAt < CACHE_DURATION_MS) {
-    return res.json({ ...cachedPopulation, ...BPS_LOCAL_REGIONS });
+    return res.json({ ...cachedPopulation, ...localData });
   }
 
   try {
@@ -73,7 +89,7 @@ router.get('/', requireAuth, async (req, res) => {
     const data = await pendingRequest;
     cachedPopulation = data;
     cachedAt = Date.now();
-    return res.json({ ...data, ...BPS_LOCAL_REGIONS });
+    return res.json({ ...data, ...localData });
   } catch (error) {
     console.error('Gagal memuat data penduduk BPS:', error.message);
     return res.json({
@@ -82,11 +98,54 @@ router.get('/', requireAuth, async (req, res) => {
       sourceUrl: 'https://tubankab.bps.go.id/',
       nationalPopulation: null,
       provinces: [],
-      ...BPS_LOCAL_REGIONS
+      ...localData
     });
   } finally {
     pendingRequest = null;
   }
+});
+
+router.post('/sync', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const data = await fetchPopulation();
+    cachedPopulation = data;
+    cachedAt = Date.now();
+    const localData = getStoredRegionPopulations();
+    return res.json({ ok: true, ...data, ...localData });
+  } catch (error) {
+    return res.status(502).json({ error: 'Gagal sinkronisasi data BPS: ' + error.message });
+  }
+});
+
+router.put('/region', requireAuth, requireAdmin, (req, res) => {
+  const { code, level, name, population, dataset } = req.body || {};
+  const cleanCode = String(code || '').trim();
+  const cleanName = String(name || '').trim().toUpperCase();
+  const cleanLevel = String(level || '').trim();
+  const popNum = Number(population);
+
+  if (!cleanCode || !cleanName || !['province', 'regency', 'district', 'village'].includes(cleanLevel)) {
+    return res.status(400).json({ error: 'Data wilayah tidak valid.' });
+  }
+  if (!Number.isSafeInteger(popNum) || popNum < 0) {
+    return res.status(400).json({ error: 'Jumlah penduduk harus berupa angka bulat >= 0.' });
+  }
+
+  const db = getDb();
+  const now = getJakartaParts(new Date()).isoDateTime;
+  db.prepare(`
+    INSERT INTO region_populations (code, level, name, population, dataset, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(code) DO UPDATE SET
+      level = excluded.level,
+      name = excluded.name,
+      population = excluded.population,
+      dataset = excluded.dataset,
+      updated_at = excluded.updated_at
+  `).run(cleanCode, cleanLevel, cleanName, popNum, String(dataset || 'BPS Daerah').trim(), now);
+
+  const localData = getStoredRegionPopulations();
+  return res.json({ ok: true, ...localData });
 });
 
 module.exports = router;

@@ -77,6 +77,11 @@ export function MapPage() {
   const [populationLoading, setPopulationLoading] = useState(true);
   const [populationError, setPopulationError] = useState('');
   const [populationRetry, setPopulationRetry] = useState(0);
+  const [syncingBps, setSyncingBps] = useState(false);
+  const [editingPop, setEditingPop] = useState(false);
+  const [editPopValue, setEditPopValue] = useState('');
+  const [editPopSource, setEditPopSource] = useState('BPS');
+  const [savingPop, setSavingPop] = useState(false);
   const mapElementRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -278,25 +283,59 @@ export function MapPage() {
     const norm = (v) => String(v || '').trim().toUpperCase();
     const code = String(region.code || '').trim();
     const name = norm(getRegionName(region));
-    const list =
-      region.level === 'regency'
-        ? populationData?.regencies
-        : region.level === 'district'
-          ? populationData?.districts
-          : region.level === 'village'
-            ? populationData?.villages
-            : null;
-    if (!Array.isArray(list)) return null;
-    const match = list.find((item) => item.code === code || name.includes(item.name));
-    return match || null;
+    const list = populationData?.regions || [
+      ...(populationData?.regencies || []),
+      ...(populationData?.districts || []),
+      ...(populationData?.villages || [])
+    ];
+    return list.find(
+      (item) => item.code === code || (item.level === region.level && name.includes(item.name))
+    ) || null;
   };
 
   const localBpsMatch = selectedRegion ? findLocalBpsPopulation(selectedRegion) : null;
   const selectedPopulation = selectedRegion
-    ? selectedRegion.level === 'province'
-      ? populationByProvince.get(String(selectedRegion.code || '').split('.')[0].padStart(2, '0'))
-      : localBpsMatch?.population ?? null
+    ? localBpsMatch?.population ??
+      (selectedRegion.level === 'province'
+        ? populationByProvince.get(String(selectedRegion.code || '').split('.')[0].padStart(2, '0'))
+        : null)
     : populationData?.nationalPopulation;
+
+  const handleSyncBps = async () => {
+    setSyncingBps(true);
+    try {
+      const data = await apiFetch('/api/population/sync', { method: 'POST' });
+      setPopulationData(data);
+    } catch (err) {
+      setPopulationError(err.message);
+    } finally {
+      setSyncingBps(false);
+    }
+  };
+
+  const handleSaveRegionPopulation = async (e) => {
+    e.preventDefault();
+    if (!selectedRegion) return;
+    setSavingPop(true);
+    try {
+      const updated = await apiFetch('/api/population/region', {
+        method: 'PUT',
+        body: JSON.stringify({
+          code: selectedRegion.code,
+          level: selectedRegion.level,
+          name: getRegionName(selectedRegion),
+          population: Number(editPopValue),
+          dataset: editPopSource || 'BPS Daerah'
+        })
+      });
+      setPopulationData((prev) => ({ ...(prev || {}), ...updated }));
+      setEditingPop(false);
+    } catch (err) {
+      setPopulationError(err.message);
+    } finally {
+      setSavingPop(false);
+    }
+  };
   const hasChildEntries = regions.length > 0;
   const displayedRegions = regions;
   const mapFeatureLevel = mapData?.features?.[0]?.properties?.level;
@@ -459,6 +498,56 @@ export function MapPage() {
                     Lihat sumber
                   </a>
                 </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={syncingBps}
+                    onClick={handleSyncBps}
+                    className="rounded-lg border border-accent-border bg-white px-2.5 py-1 text-[11px] font-bold text-accent hover:bg-accent-soft cursor-pointer disabled:opacity-60"
+                  >
+                    {syncingBps ? 'Menyinkronkan...' : 'Perbarui dari BPS'}
+                  </button>
+                  {selectedRegion && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditPopValue(Number.isSafeInteger(selectedPopulation) ? String(selectedPopulation) : '');
+                        setEditPopSource(localBpsMatch?.dataset || 'BPS');
+                        setEditingPop((v) => !v);
+                      }}
+                      className="rounded-lg border border-accent-border bg-white px-2.5 py-1 text-[11px] font-bold text-accent-dark hover:bg-accent-soft cursor-pointer"
+                    >
+                      {editingPop ? 'Batal' : 'Update Data Wilayah'}
+                    </button>
+                  )}
+                </div>
+                {editingPop && selectedRegion && (
+                  <form onSubmit={handleSaveRegionPopulation} className="mt-2.5 space-y-2 border-t border-accent-border pt-2.5">
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      value={editPopValue}
+                      onChange={(e) => setEditPopValue(e.target.value)}
+                      placeholder="Jumlah penduduk (jiwa)"
+                      className="w-full rounded-lg border border-accent-border bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-accent"
+                    />
+                    <input
+                      type="text"
+                      value={editPopSource}
+                      onChange={(e) => setEditPopSource(e.target.value)}
+                      placeholder="Sumber data (mis. BPS Kab. Tuban 2025)"
+                      className="w-full rounded-lg border border-accent-border bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-accent"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingPop}
+                      className="w-full rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+                    >
+                      {savingPop ? 'Menyimpan...' : 'Simpan Data Penduduk'}
+                    </button>
+                  </form>
+                )}
               </div>
               {!selectedRegion && (
                 <p className="text-xs leading-relaxed text-accent-muted">

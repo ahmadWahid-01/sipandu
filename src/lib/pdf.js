@@ -13,12 +13,12 @@ export const SCAN_FILTERS = [
   { value: 'original', label: 'Asli (Bersih)' }
 ];
 
-const SCAN_FILTER_CSS = {
-  original: 'contrast(1.04) brightness(1.02)',
-  magic: 'contrast(1.38) brightness(1.08) saturate(1.22)',
-  bw: 'grayscale(100%) contrast(1.55) brightness(1.08)',
-  sharp: 'grayscale(100%) contrast(1.85) brightness(1.12)',
-  grayscale: 'grayscale(100%) contrast(1.15)'
+export const SCAN_FILTER_CSS = {
+  original: 'contrast(1.04) brightness(1.01)',
+  magic: 'contrast(1.38) brightness(1.06) saturate(1.22)',
+  bw: 'grayscale(100%) contrast(1.65) brightness(1.08)',
+  sharp: 'grayscale(100%) contrast(2.05) brightness(1.12)',
+  grayscale: 'grayscale(100%) contrast(1.18) brightness(0.97)'
 };
 
 async function captureA4Element(element, scan = false, scanFilter = 'magic') {

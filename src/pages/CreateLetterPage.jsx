@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { apiFetch, formatTanggalIndonesia, BULAN_ID } from '../lib/api';
-import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS } from '../lib/pdf';
+import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS, SCAN_FILTER_CSS } from '../lib/pdf';
 import { LetterDocument } from '../components/LetterDocument';
 import { BatikPattern } from '../components/BatikPattern';
 import { Modal } from '../components/Modal';
@@ -386,6 +386,7 @@ export function CreateLetterPage({
   };
 
   const [scanFilter, setScanFilter] = useState('magic');
+  const [scanPreviewActive, setScanPreviewActive] = useState(false);
 
   const handleDownloadScanPdf = async () => {
     setExporting(true);
@@ -1005,6 +1006,45 @@ export function CreateLetterPage({
               </label>
             </div>
 
+            {activeTemplate?.code === 'DTSEN' && (
+              <div className="p-3.5 rounded-xl border border-accent-border bg-accent-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-[#302820]">Tanda Tangan Yang Mengusulkan (Opsional)</div>
+                  <p className="text-[11px] text-accent-muted">
+                    Unggah gambar TTD pemohon/pengusul untuk ditampilkan di kolom kanan surat DTSEN.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="px-3 py-1.5 rounded-xl bg-white border border-accent-border text-accent text-xs font-bold cursor-pointer hover:bg-accent-soft">
+                    <span>{extraData.ttd_pengusul ? 'Ganti TTD Pengusul' : 'Unggah TTD Pengusul'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          setExtraData((prev) => ({ ...prev, ttd_pengusul: String(reader.result || '') }));
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  {extraData.ttd_pengusul && (
+                    <button
+                      type="button"
+                      onClick={() => setExtraData((prev) => ({ ...prev, ttd_pengusul: '' }))}
+                      className="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {editingLetter?.status === 'diterbitkan' && (
               <div>
                 <label className="block text-xs font-bold text-accent mb-1">Catatan Revisi Surat Diterbitkan</label>
@@ -1093,6 +1133,9 @@ export function CreateLetterPage({
                     signatureMode={signatureMode}
                     styleConfig={activeTemplate?.style_config || {}}
                     status={editingLetter?.status || 'draft'}
+                    templateCode={activeTemplate?.code || ''}
+                    applicantName={citizen.nama || ''}
+                    applicantSignature={extraData.ttd_pengusul || ''}
                   />
                 </div>
               </div>
@@ -1175,19 +1218,34 @@ export function CreateLetterPage({
                 <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                 <span>{exporting ? 'Memproses...' : 'Download PDF (A4)'}</span>
               </button>
-              <div className="inline-flex items-center gap-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-accent-border bg-accent-subtle px-2 py-1">
                 <DropdownSelect
                   size="compact"
                   value={scanFilter}
-                  onChange={setScanFilter}
+                  onChange={(val) => {
+                    setScanFilter(val);
+                    setScanPreviewActive(true);
+                  }}
                   ariaLabel="Filter hasil scan"
                   options={SCAN_FILTERS}
                   className="w-44"
                 />
                 <button
+                  type="button"
+                  onClick={() => setScanPreviewActive((v) => !v)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                    scanPreviewActive
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-white text-accent border border-accent-border hover:bg-accent-soft'
+                  }`}
+                  title="Lihat pratinjau efek scan pada dokumen"
+                >
+                  {scanPreviewActive ? 'Efek Scan: ON' : 'Preview Scan'}
+                </button>
+                <button
                   disabled={exporting}
                   onClick={handleDownloadScanPdf}
-                  className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[16px]">document_scanner</span>
                   <span>{exporting ? 'Memproses...' : 'PDF Scan'}</span>
@@ -1212,17 +1270,22 @@ export function CreateLetterPage({
           </div>
 
           <div className="overflow-auto bg-neutral-200 p-4 rounded-xl print-only-container">
-            <LetterDocument
-              ref={docRef}
-              settings={settings}
-              title={activeTemplate?.title || 'SURAT KETERANGAN'}
-              letterNumber={editingLetter?.letter_number || 'DRAFT / BELUM DITERBITKAN'}
-              dateStr={previewDateStr}
-              bodyHtml={liveRenderedHtml}
-              signatureMode={signatureMode}
-              styleConfig={activeTemplate?.style_config || {}}
-              status={editingLetter?.status || 'draft'}
-            />
+            <div style={{ filter: scanPreviewActive ? (SCAN_FILTER_CSS[scanFilter] || 'none') : 'none' }}>
+              <LetterDocument
+                ref={docRef}
+                settings={settings}
+                title={activeTemplate?.title || 'SURAT KETERANGAN'}
+                letterNumber={editingLetter?.letter_number || 'DRAFT / BELUM DITERBITKAN'}
+                dateStr={previewDateStr}
+                bodyHtml={liveRenderedHtml}
+                signatureMode={signatureMode}
+                styleConfig={activeTemplate?.style_config || {}}
+                status={editingLetter?.status || 'draft'}
+                templateCode={activeTemplate?.code || ''}
+                applicantName={citizen.nama || ''}
+                applicantSignature={extraData.ttd_pengusul || ''}
+              />
+            </div>
           </div>
         </div>
       </Modal>

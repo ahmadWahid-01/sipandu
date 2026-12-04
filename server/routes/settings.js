@@ -123,7 +123,8 @@ router.put('/numbering', requireAuth, requireAdmin, (req, res) => {
 
 router.post('/upload/:type', requireAuth, requireAdmin, (req, res) => {
   const type = req.params.type;
-  if (!['logo', 'signature', 'stamp'].includes(type)) {
+  const allowedTypes = ['logo', 'signature', 'stamp', 'signature_sekdes', 'stamp_sekdes', 'signature_applicant'];
+  if (!allowedTypes.includes(type)) {
     return res.status(400).json({ error: 'Tipe upload tidak valid.' });
   }
 

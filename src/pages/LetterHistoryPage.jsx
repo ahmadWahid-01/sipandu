@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch, BULAN_ID } from '../lib/api';
-import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS } from '../lib/pdf';
+import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS, SCAN_FILTER_CSS } from '../lib/pdf';
 import { LetterDocument } from '../components/LetterDocument';
 import { Modal } from '../components/Modal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -24,6 +24,7 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
   // Detail / Preview Modal
   const [detailModal, setDetailModal] = useState(null); // { letter, revisions }
   const [scanFilter, setScanFilter] = useState('magic');
+  const [scanPreviewActive, setScanPreviewActive] = useState(false);
   const [cancelModal, setCancelModal] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
@@ -390,18 +391,32 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                   <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                   <span>Download PDF</span>
                 </button>
-                <div className="inline-flex items-center gap-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-accent-border bg-accent-subtle px-2 py-1">
                   <DropdownSelect
                     size="compact"
                     value={scanFilter}
-                    onChange={setScanFilter}
+                    onChange={(val) => {
+                      setScanFilter(val);
+                      setScanPreviewActive(true);
+                    }}
                     ariaLabel="Filter hasil scan"
                     options={SCAN_FILTERS}
                     className="w-44"
                   />
                   <button
+                    type="button"
+                    onClick={() => setScanPreviewActive((v) => !v)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                      scanPreviewActive
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-white text-accent border border-accent-border hover:bg-accent-soft'
+                    }`}
+                  >
+                    {scanPreviewActive ? 'Efek Scan: ON' : 'Preview Scan'}
+                  </button>
+                  <button
                     onClick={handleDownloadScanPdf}
-                    className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">document_scanner</span>
                     <span>PDF Scan</span>
@@ -438,17 +453,22 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
             )}
 
             <div className="overflow-auto bg-neutral-200 p-4 rounded-xl print-only-container">
-              <LetterDocument
-                ref={docRef}
-                settings={settings}
-                title={detailModal.letter.template_snapshot?.title || detailModal.letter.letter_type_name}
-                letterNumber={detailModal.letter.letter_number || 'DRAFT / BELUM DITERBITKAN'}
-                dateStr={detailModal.letter.published_date_str}
-                bodyHtml={detailModal.letter.rendered_html}
-                signatureMode={detailModal.letter.signature_mode}
-                styleConfig={detailModal.letter.template_snapshot?.style_config || {}}
-                status={detailModal.letter.status}
-              />
+              <div style={{ filter: scanPreviewActive ? (SCAN_FILTER_CSS[scanFilter] || 'none') : 'none' }}>
+                <LetterDocument
+                  ref={docRef}
+                  settings={settings}
+                  title={detailModal.letter.template_snapshot?.title || detailModal.letter.letter_type_name}
+                  letterNumber={detailModal.letter.letter_number || 'DRAFT / BELUM DITERBITKAN'}
+                  dateStr={detailModal.letter.published_date_str}
+                  bodyHtml={detailModal.letter.rendered_html}
+                  signatureMode={detailModal.letter.signature_mode}
+                  styleConfig={detailModal.letter.template_snapshot?.style_config || {}}
+                  status={detailModal.letter.status}
+                  templateCode={detailModal.letter.template_code || ''}
+                  applicantName={detailModal.letter.applicant_name || ''}
+                  applicantSignature={detailModal.letter.extra_data?.ttd_pengusul || ''}
+                />
+              </div>
             </div>
           </div>
         )}
