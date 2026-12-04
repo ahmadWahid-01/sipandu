@@ -62,22 +62,22 @@ export function KopSurat({ settings = {}, logoPosition = 'left', showKop = true 
         className={`flex items-center gap-4 py-1 pb-3 ${layoutClass}`}
       >
         {LogoEl}
-        <div className="flex-1 text-center leading-snug text-black">
-          <div className="text-[14pt] font-bold tracking-wide uppercase">
+        <div className="flex-1 min-w-0 text-center leading-snug text-black">
+          <div className="text-[13.5pt] font-bold tracking-wide uppercase whitespace-nowrap">
             {settings.kabupaten || 'PEMERINTAH KABUPATEN TUBAN'}
           </div>
-          <div className="text-[14pt] font-bold tracking-wide uppercase">
+          <div className="text-[13.5pt] font-bold tracking-wide uppercase whitespace-nowrap">
             {settings.kecamatan || 'KECAMATAN PALANG'}
           </div>
-          <div className="text-[17pt] font-extrabold tracking-wider uppercase mt-0.5">
+          <div className="text-[16pt] font-extrabold tracking-wider uppercase mt-0.5 whitespace-nowrap">
             {settings.village_name || 'PEMERINTAH DESA NGIMBANG'}
           </div>
-          <div className="text-[9pt] mt-1 font-normal break-words">
+          <div className="text-[8.5pt] mt-1 font-normal whitespace-nowrap">
             {settings.office_address || 'Jl. Raya Ngimbang No. 01, Desa Ngimbang, Kec. Palang, Kab. Tuban'}
             {settings.postal_code ? ` Kode Pos ${settings.postal_code}` : ''}
           </div>
           {(settings.phone || settings.email || settings.website) && (
-            <div className="text-[8.5pt] mt-0.5 text-neutral-800 break-words">
+            <div className="text-[8pt] mt-0.5 text-neutral-800 whitespace-nowrap">
               {[
                 settings.phone ? `Telp. ${settings.phone}` : '',
                 settings.email ? `Email: ${settings.email}` : '',

@@ -10,7 +10,7 @@ const QUICK_LINKS = [
 
 export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo }) {
   return (
-    <footer className="relative isolate overflow-hidden border-t border-white/20 bg-accent-gradient text-white no-print">
+    <footer className="relative z-0 isolate overflow-hidden border-t border-white/20 bg-accent-gradient text-white no-print">
       <BatikPattern
         id="app-footer-batik"
         type={batikPattern}

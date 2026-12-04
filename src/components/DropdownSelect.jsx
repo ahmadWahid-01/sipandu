@@ -66,7 +66,7 @@ export function DropdownSelect({
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 bg-white border border-accent-border rounded-2xl shadow-xl z-40 max-h-64 overflow-y-auto divide-y divide-accent-border"
+          className="absolute left-0 right-0 mt-1.5 bg-white border border-accent-border rounded-2xl shadow-xl z-50 max-h-64 overflow-y-auto divide-y divide-accent-border"
         >
           {options.map((option) => {
             const selected = String(option.value) === selectedValue;

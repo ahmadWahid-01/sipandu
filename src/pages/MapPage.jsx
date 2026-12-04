@@ -272,10 +272,30 @@ export function MapPage() {
   const populationByProvince = useMemo(() => new Map(
     (populationData?.provinces || []).map((province) => [province.code, province.population])
   ), [populationData]);
+
+  const findLocalBpsPopulation = (region) => {
+    if (!region) return null;
+    const norm = (v) => String(v || '').trim().toUpperCase();
+    const code = String(region.code || '').trim();
+    const name = norm(getRegionName(region));
+    const list =
+      region.level === 'regency'
+        ? populationData?.regencies
+        : region.level === 'district'
+          ? populationData?.districts
+          : region.level === 'village'
+            ? populationData?.villages
+            : null;
+    if (!Array.isArray(list)) return null;
+    const match = list.find((item) => item.code === code || name.includes(item.name));
+    return match || null;
+  };
+
+  const localBpsMatch = selectedRegion ? findLocalBpsPopulation(selectedRegion) : null;
   const selectedPopulation = selectedRegion
     ? selectedRegion.level === 'province'
       ? populationByProvince.get(String(selectedRegion.code || '').split('.')[0].padStart(2, '0'))
-      : null
+      : localBpsMatch?.population ?? null
     : populationData?.nationalPopulation;
   const hasChildEntries = regions.length > 0;
   const displayedRegions = regions;
@@ -424,9 +444,11 @@ export function MapPage() {
                   </div>
                 )}
                 <p className="mt-1 text-[11px] leading-relaxed text-accent-muted">
-                  {selectedRegion && selectedRegion.level !== 'province'
-                    ? 'Dataset BPS SUPAS 2025 yang tersedia di sini hanya memuat angka hingga tingkat provinsi.'
-                    : 'Sumber: BPS, SUPAS 2025.'}
+                  {localBpsMatch
+                    ? `Sumber: ${localBpsMatch.dataset}.`
+                    : selectedRegion && selectedRegion.level !== 'province'
+                      ? 'Dataset BPS tingkat kabupaten/kecamatan/desa tersedia untuk Kabupaten Tuban, Kecamatan Palang, dan Desa Ngimbang.'
+                      : 'Sumber: BPS, SUPAS 2025.'}
                   {' '}
                   <a
                     className="font-semibold underline"

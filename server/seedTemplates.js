@@ -654,7 +654,85 @@ ${CITIZEN_TABLE_BLOCK}
   <tr><td style="padding:3px 0;">Dokumen Kedua</td><td>:</td><td>{{dokumen_dua}}</td></tr>
 </table>
 <p>Dengan ini diterangkan bahwa kedua identitas tersebut merujuk pada <strong>SATU ORANG YANG SAMA</strong>. Surat ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>`
-  }
+  },
+  {
+    code: 'DTSEN',
+    category: 'Kesejahteraan Sosial',
+    name: 'Surat Keterangan Pembaruan Data Sosial Ekonomi Keluarga (DTSEN)',
+    klasifikasi_kode: '460',
+    description: 'Surat keterangan dan pernyataan pembaruan Data Tunggal Sosial Ekonomi Nasional (DTSEN).',
+    title: 'SURAT KETERANGAN',
+    extra_fields: [
+      { name: 'provinsi', label: 'Provinsi', type: 'text', required: true, default_value: 'Jawa Timur', placeholder: 'Contoh: Jawa Timur' },
+      { name: 'dusun', label: 'Dusun / RT / RW', type: 'text', required: true, placeholder: 'Contoh: Dusun Krajan / RT 001 / RW 001' },
+      { name: 'nama_kepala_keluarga', label: 'Nama Kepala Keluarga', type: 'text', required: true, placeholder: 'Sesuai Kartu Keluarga' },
+      { name: 'jumlah_anggota_keluarga', label: 'Jumlah Anggota Keluarga', type: 'text', required: true, placeholder: 'Contoh: 4 Orang' },
+      { name: 'tanggal_pemutakhiran', label: 'Tanggal Pemutakhiran', type: 'text', required: true, placeholder: 'Contoh: 04 Desember 2026' }
+    ],
+    body_html: `<div style="text-align:center; font-weight:bold; text-transform:uppercase; margin-top:-6px; margin-bottom:14px; line-height:1.35;">
+  PEMBARUAN DATA SOSIAL EKONOMI KELUARGA<br/>
+  DATA TUNGGAL SOSIAL EKONOMI NASIONAL (DTSEN)
+</div>
+<p>Saya yang bertanda tangan di bawah ini:</p>
+<table class="identitas-table" style="width:100%; border-collapse:collapse; margin: 4px 0 10px 16px;">
+  <tr><td style="width:205px; padding:2px 0; vertical-align:top;">Nama</td><td style="width:16px; vertical-align:top;">:</td><td style="font-weight:bold;">{{nama}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">NIK</td><td style="vertical-align:top;">:</td><td>{{nik}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Tempat, tanggal lahir</td><td style="vertical-align:top;">:</td><td>{{tempat_lahir}}, {{tanggal_lahir}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Alamat Domisili</td><td style="vertical-align:top;">:</td><td></td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Provinsi</td><td style="vertical-align:top;">:</td><td>{{provinsi}}</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Kabupaten/Kota</td><td style="vertical-align:top;">:</td><td>{{kabupaten}}</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Kecamatan</td><td style="vertical-align:top;">:</td><td>{{kecamatan}}</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Desa/Kelurahan*</td><td style="vertical-align:top;">:</td><td>{{desa}}</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Dusun/RT/RW*</td><td style="vertical-align:top;">:</td><td>{{dusun}} ({{rt_rw}})</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Alamat lengkap</td><td style="vertical-align:top;">:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Telah melakukan pembaruan data sosial ekonomi keluarga dalam rangka penyusunan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui laman Cek DTSEN dengan informasi keluarga sebagai berikut:</p>
+<table class="identitas-table" style="width:100%; border-collapse:collapse; margin: 4px 0 12px 16px;">
+  <tr><td style="width:205px; padding:2px 0; vertical-align:top;">Nomor Kartu Keluarga</td><td style="width:16px; vertical-align:top;">:</td><td>{{nomor_kk}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Nama Kepala Keluarga</td><td style="vertical-align:top;">:</td><td style="font-weight:bold;">{{nama_kepala_keluarga}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Jumlah Anggota Keluarga</td><td style="vertical-align:top;">:</td><td>{{jumlah_anggota_keluarga}}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Tanggal pemutakhiran</td><td style="vertical-align:top;">:</td><td>{{tanggal_pemutakhiran}}</td></tr>
+</table>
+<p style="margin-bottom:6px;">Menyatakan beberapa hal sebagai berikut:</p>
+<table style="width:100%; border-collapse:collapse; font-size:10.5pt; margin-bottom:10px;">
+  <tr>
+    <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Saya menyatakan bahwa seluruh data dan informasi yang saya sampaikan dalam dokumen ini adalah benar, lengkap, dan dapat dipertanggungjawabkan.</td>
+    <td style="border:1px dashed #222; width:56px; text-align:center; vertical-align:middle; font-size:9pt;"><em>cek</em><br/><span style="font-size:15pt;">&#9745;</span></td>
+  </tr>
+  <tr>
+    <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Apabila di kemudian hari ditemukan ketidaksesuaian atau ketidakbenaran atas data yang saya berikan, maka saya bersedia bertanggung jawab sesuai ketentuan yang berlaku.</td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+  </tr>
+  <tr>
+    <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Surat pernyataan ini dibuat dengan sebenar-benarnya tanpa adanya paksaan dari pihak mana pun.</td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+  </tr>
+  <tr>
+    <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Data dan keterangan yang tercantum dalam dokumen ini telah sesuai dengan kondisi sebenarnya di lapangan.</td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+  </tr>
+  <tr>
+    <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Saya menjamin bahwa seluruh informasi yang diberikan merupakan fakta yang benar dan bukan hasil rekayasa.</td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+  </tr>
+</table>
+<p>Demikian surat pernyataan ini dibuat untuk digunakan sebagaimana mestinya.</p>
+<table style="width:100%; border-collapse:collapse; margin-top:14px;">
+  <tr>
+    <td style="width:50%; text-align:center; vertical-align:top;">
+      Mengetahui *),<br/>
+      Kepala Desa/Lurah<br/><br/><br/><br/>
+      <strong>({{nama_kepala_desa}})</strong>
+    </td>
+    <td style="width:50%; text-align:center; vertical-align:top;">
+      {{desa}}, {{tanggal_pemutakhiran}}<br/>
+      yang mengusulkan<br/><br/><br/><br/>
+      <strong>({{nama}})</strong>
+    </td>
+  </tr>
+</table>
+<p style="font-size:9.5pt; margin-top:10px;">*) Tanda tangan Kepala Desa/Lurah wajib dilengkapi dengan cap/stempel Desa/Kelurahan</p>`
+  },
 ];
 
 function seedTemplates(db) {
@@ -689,6 +767,27 @@ function seedTemplates(db) {
       throw err;
     }
     return;
+  }
+
+  const insertMissing = db.prepare(`
+    INSERT OR IGNORE INTO letter_templates (
+      code, category, name, klasifikasi_kode, description, title,
+      body_html, default_body_html, extra_fields_json, style_config_json, is_active
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  for (const tpl of TEMPLATES) {
+    insertMissing.run(
+      tpl.code,
+      tpl.category,
+      tpl.name,
+      tpl.klasifikasi_kode,
+      tpl.description,
+      tpl.title,
+      tpl.body_html.trim(),
+      tpl.body_html.trim(),
+      JSON.stringify(tpl.extra_fields),
+      JSON.stringify(DEFAULT_STYLE)
+    );
   }
 
   // Upgrade existing templates cleanly if they still contain the old double-Desa opening

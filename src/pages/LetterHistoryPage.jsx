@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch, BULAN_ID } from '../lib/api';
-import { downloadA4Pdf, downloadA4Png } from '../lib/pdf';
+import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS } from '../lib/pdf';
 import { LetterDocument } from '../components/LetterDocument';
 import { Modal } from '../components/Modal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -23,6 +23,7 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
 
   // Detail / Preview Modal
   const [detailModal, setDetailModal] = useState(null); // { letter, revisions }
+  const [scanFilter, setScanFilter] = useState('magic');
   const [cancelModal, setCancelModal] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
@@ -127,7 +128,7 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
       await downloadA4Pdf(
         docRef.current,
         `${l.letter_number || 'DRAFT'}-${safeName}-Scan.pdf`,
-        { scan: true }
+        { scan: true, scanFilter }
       );
     } catch (err) {
       setError('Gagal mengunduh PDF scan: ' + err.message);
@@ -389,13 +390,23 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                   <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                   <span>Download PDF</span>
                 </button>
-                <button
-                  onClick={handleDownloadScanPdf}
-                  className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[16px]">document_scanner</span>
-                  <span>PDF Scan</span>
-                </button>
+                <div className="inline-flex items-center gap-1.5">
+                  <DropdownSelect
+                    size="compact"
+                    value={scanFilter}
+                    onChange={setScanFilter}
+                    ariaLabel="Filter hasil scan"
+                    options={SCAN_FILTERS}
+                    className="w-44"
+                  />
+                  <button
+                    onClick={handleDownloadScanPdf}
+                    className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">document_scanner</span>
+                    <span>PDF Scan</span>
+                  </button>
+                </div>
                 <button
                   onClick={handleDownloadPng}
                   className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"

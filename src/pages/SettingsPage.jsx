@@ -5,7 +5,7 @@ import { DropdownSelect } from '../components/DropdownSelect';
 import { BatikPattern } from '../components/BatikPattern';
 import { NUSANTARA_BATIK_THEMES, isNusantaraBatikTheme } from '../components/BatikNusantaraSvg';
 import { KopSurat } from '../components/KopSurat';
-import { SignatureBlock } from '../components/SignatureBlock';
+import { SignatureBlock, SIGNATURE_EFFECTS, getSignatureFilterStyle } from '../components/SignatureBlock';
 import { normalizeUiFontSize } from '../lib/uiPreferences';
 
 const THEME_PRESETS = [
@@ -613,6 +613,18 @@ export function SettingsPage({
                       className="w-full max-w-xs accent-theme cursor-pointer"
                     />
                   </div>
+                  <div className="max-w-xs">
+                    <label className="block text-xs font-bold text-accent mb-1">
+                      Efek &amp; Warna Tanda Tangan
+                    </label>
+                    <DropdownSelect
+                      disabled={!isAdmin}
+                      value={settings.signature_effect || 'original'}
+                      onChange={(value) => updateField('signature_effect', value)}
+                      ariaLabel="Efek tanda tangan"
+                      options={SIGNATURE_EFFECTS}
+                    />
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-accent-border">
@@ -750,7 +762,10 @@ export function SettingsPage({
                         src={settings.signature_path}
                         alt="Tanda Tangan"
                         className="max-w-full object-contain"
-                        style={{ maxHeight: `${Math.min(115, Number(settings.signature_size || 76))}px` }}
+                        style={{
+                          maxHeight: `${Math.min(115, Number(settings.signature_size || 76))}px`,
+                          filter: getSignatureFilterStyle(settings.signature_effect)
+                        }}
                       />
                     ) : (
                       <span className="text-xs text-accent-muted italic">Belum diunggah</span>
@@ -776,6 +791,18 @@ export function SettingsPage({
                       value={settings.signature_size || 76}
                       onChange={(e) => updateField('signature_size', e.target.value)}
                       className="w-full max-w-xs accent-theme cursor-pointer"
+                    />
+                  </div>
+                  <div className="max-w-xs">
+                    <label className="block text-xs font-bold text-accent mb-1">
+                      Efek &amp; Warna Tanda Tangan
+                    </label>
+                    <DropdownSelect
+                      disabled={!isAdmin}
+                      value={settings.signature_effect || 'original'}
+                      onChange={(value) => updateField('signature_effect', value)}
+                      ariaLabel="Efek tanda tangan"
+                      options={SIGNATURE_EFFECTS}
                     />
                   </div>
                 </div>
@@ -816,6 +843,18 @@ export function SettingsPage({
                       value={settings.stamp_size || 84}
                       onChange={(e) => updateField('stamp_size', e.target.value)}
                       className="w-full max-w-xs accent-theme cursor-pointer"
+                    />
+                  </div>
+                  <div className="max-w-xs">
+                    <label className="block text-xs font-bold text-accent mb-1">
+                      Efek &amp; Warna Tanda Tangan
+                    </label>
+                    <DropdownSelect
+                      disabled={!isAdmin}
+                      value={settings.signature_effect || 'original'}
+                      onChange={(value) => updateField('signature_effect', value)}
+                      ariaLabel="Efek tanda tangan"
+                      options={SIGNATURE_EFFECTS}
                     />
                   </div>
                 </div>

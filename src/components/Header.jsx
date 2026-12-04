@@ -49,6 +49,7 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
           </span>
           <input
             type="text"
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama pemohon, NIK, atau nomor surat..."

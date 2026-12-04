@@ -132,7 +132,7 @@ function upsertCitizen(db, citizenData, now) {
           jurusan_semester = ?, nama_ayah = ?, nama_ibu = ?, updated_at = ?
       WHERE id = ?
     `).run(
-      citizenData.no_kk || '',
+      citizenData.no_kk || citizenData.nomor_kk || '',
       citizenData.nama,
       citizenData.tempat_lahir || '',
       citizenData.tanggal_lahir || '',
@@ -166,7 +166,7 @@ function upsertCitizen(db, citizenData, now) {
     `)
     .run(
       nik,
-      citizenData.no_kk || '',
+      citizenData.no_kk || citizenData.nomor_kk || '',
       citizenData.nama,
       citizenData.tempat_lahir || '',
       citizenData.tanggal_lahir || '',

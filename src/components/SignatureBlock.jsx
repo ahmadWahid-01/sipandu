@@ -2,6 +2,29 @@ import React from 'react';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+export const SIGNATURE_EFFECTS = [
+  { value: 'original', label: 'Asli (Tanpa Efek)' },
+  { value: 'bold-black', label: 'Ditebalkan & Hitam Pekat' },
+  { value: 'ink-black', label: 'Hitam Kontras Tajam' },
+  { value: 'ink-blue', label: 'Tebal & Tinta Biru Tua' },
+  { value: 'ink-brown', label: 'Tebal & Tinta Cokelat' }
+];
+
+export function getSignatureFilterStyle(effect = 'original') {
+  switch (effect) {
+    case 'bold-black':
+      return 'grayscale(100%) brightness(0.45) contrast(3.2) drop-shadow(0.45px 0 0 #000) drop-shadow(-0.45px 0 0 #000)';
+    case 'ink-black':
+      return 'grayscale(100%) brightness(0.55) contrast(2.8)';
+    case 'ink-blue':
+      return 'grayscale(100%) brightness(0.48) contrast(2.4) sepia(100%) hue-rotate(190deg) saturate(4.5) drop-shadow(0.35px 0 0 #1e3a8a)';
+    case 'ink-brown':
+      return 'grayscale(100%) brightness(0.55) contrast(2.2) sepia(100%) hue-rotate(350deg) saturate(2.5) drop-shadow(0.35px 0 0 #593A2B)';
+    default:
+      return 'none';
+  }
+}
+
 export function SignatureBlock({
   settings = {},
   dateStr = '',
@@ -87,7 +110,8 @@ export function SignatureBlock({
                     className="absolute right-0 top-1/2 z-10 object-contain pointer-events-none -translate-y-1/2"
                     style={{
                       maxHeight: `${signatureSize}px`,
-                      maxWidth: `${signatureMaxWidth}px`
+                      maxWidth: `${signatureMaxWidth}px`,
+                      filter: getSignatureFilterStyle(settings.signature_effect)
                     }}
                   />
                 ) : (

@@ -537,7 +537,7 @@ export default function App() {
           onQuickSearch={handleQuickSearch}
         />
 
-        <main className="relative isolate flex-1 p-4 lg:p-7">
+        <main className="relative z-20 flex-1 p-4 lg:p-7">
           <div className="relative z-10">{renderPage()}</div>
         </main>
 

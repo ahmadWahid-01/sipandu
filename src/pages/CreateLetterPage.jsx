@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { apiFetch, formatTanggalIndonesia, BULAN_ID } from '../lib/api';
-import { downloadA4Pdf, downloadA4Png } from '../lib/pdf';
+import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS } from '../lib/pdf';
 import { LetterDocument } from '../components/LetterDocument';
 import { BatikPattern } from '../components/BatikPattern';
 import { Modal } from '../components/Modal';
@@ -21,7 +21,7 @@ import {
   resolveKeteranganValue
 } from '../lib/letterFields';
 
-const CATEGORIES = ['Semua', 'Kependudukan', 'Sosial dan Ekonomi', 'Pertanahan', 'Pengantar', 'Pemerintahan'];
+const CATEGORIES = ['Semua', 'Kependudukan', 'Sosial dan Ekonomi', 'Kesejahteraan Sosial', 'Pertanahan', 'Pengantar', 'Pemerintahan'];
 
 const EMPTY_CITIZEN = {
   nik: '',
@@ -385,13 +385,15 @@ export function CreateLetterPage({
     }
   };
 
+  const [scanFilter, setScanFilter] = useState('magic');
+
   const handleDownloadScanPdf = async () => {
     setExporting(true);
     setError('');
     try {
       const safeName = (citizen.nama || 'Pemohon').replace(/[^a-zA-Z0-9]/g, '_');
       const code = activeTemplate?.code || 'SURAT';
-      await downloadA4Pdf(docRef.current, `${code}-${safeName}-Scan.pdf`, { scan: true });
+      await downloadA4Pdf(docRef.current, `${code}-${safeName}-Scan.pdf`, { scan: true, scanFilter });
     } catch (err) {
       setError('Gagal mengunduh PDF scan: ' + err.message);
     } finally {
@@ -513,6 +515,7 @@ export function CreateLetterPage({
                 <input
                   id="tpl-search-input"
                   type="text"
+                  autoComplete="off"
                   disabled={!!editingLetter}
                   value={tplDropdownOpen ? tplSearch : activeTemplate ? `[${activeTemplate.code}] ${activeTemplate.name}` : tplSearch}
                   onFocus={() => {
@@ -592,6 +595,7 @@ export function CreateLetterPage({
               <div className="relative w-full sm:w-64">
                 <input
                   type="text"
+                  autoComplete="off"
                   value={citizenQuery}
                   onFocus={() => handleSearchCitizen(citizenQuery)}
                   onChange={(e) => handleSearchCitizen(e.target.value)}
@@ -1171,14 +1175,24 @@ export function CreateLetterPage({
                 <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                 <span>{exporting ? 'Memproses...' : 'Download PDF (A4)'}</span>
               </button>
-              <button
-                disabled={exporting}
-                onClick={handleDownloadScanPdf}
-                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <span className="material-symbols-outlined text-[16px]">document_scanner</span>
-                <span>{exporting ? 'Memproses...' : 'PDF Scan'}</span>
-              </button>
+              <div className="inline-flex items-center gap-1.5">
+                <DropdownSelect
+                  size="compact"
+                  value={scanFilter}
+                  onChange={setScanFilter}
+                  ariaLabel="Filter hasil scan"
+                  options={SCAN_FILTERS}
+                  className="w-44"
+                />
+                <button
+                  disabled={exporting}
+                  onClick={handleDownloadScanPdf}
+                  className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <span className="material-symbols-outlined text-[16px]">document_scanner</span>
+                  <span>{exporting ? 'Memproses...' : 'PDF Scan'}</span>
+                </button>
+              </div>
               <button
                 disabled={exporting}
                 onClick={handleDownloadPng}

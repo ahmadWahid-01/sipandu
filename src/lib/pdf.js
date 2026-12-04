@@ -5,7 +5,23 @@ import { jsPDF } from 'jspdf';
  * Render dokumen pada lebar A4 794px dengan tinggi minimum 1123px (A4 @96dpi).
  * Clone offscreen menghindari pengaruh transform scale dari live preview.
  */
-async function captureA4Element(element, scan = false) {
+export const SCAN_FILTERS = [
+  { value: 'magic', label: 'Magic Color (Cerah & Tajam)' },
+  { value: 'bw', label: 'Hitam Putih (B&W)' },
+  { value: 'sharp', label: 'Tajam Kontras Tinggi' },
+  { value: 'grayscale', label: 'Abu-abu (Grayscale)' },
+  { value: 'original', label: 'Asli (Bersih)' }
+];
+
+const SCAN_FILTER_CSS = {
+  original: 'contrast(1.04) brightness(1.02)',
+  magic: 'contrast(1.38) brightness(1.08) saturate(1.22)',
+  bw: 'grayscale(100%) contrast(1.55) brightness(1.08)',
+  sharp: 'grayscale(100%) contrast(1.85) brightness(1.12)',
+  grayscale: 'grayscale(100%) contrast(1.15)'
+};
+
+async function captureA4Element(element, scan = false, scanFilter = 'magic') {
   if (!element) throw new Error('Elemen dokumen tidak ditemukan.');
 
   // Pastikan fonts sudah dimuat
@@ -66,10 +82,10 @@ async function captureA4Element(element, scan = false) {
     document.body.removeChild(offscreen);
   }
 
-  return scan ? applyScanEffect(dataUrl) : dataUrl;
+  return scan ? applyScanEffect(dataUrl, scanFilter) : dataUrl;
 }
 
-async function applyScanEffect(dataUrl) {
+async function applyScanEffect(dataUrl, scanFilter = 'magic') {
   const image = new Image();
   image.src = dataUrl;
   await new Promise((resolve, reject) => {
@@ -83,13 +99,17 @@ async function applyScanEffect(dataUrl) {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Tidak dapat memproses efek scan dokumen.');
 
-  context.filter = 'grayscale(100%) contrast(1.16)';
+  context.filter = SCAN_FILTER_CSS[scanFilter] || SCAN_FILTER_CSS.magic;
   context.drawImage(image, 0, 0);
   return canvas.toDataURL('image/png');
 }
 
-export async function downloadA4Pdf(element, filename = 'Surat-Desa-Ngimbang.pdf', { scan = false } = {}) {
-  const dataUrl = await captureA4Element(element, scan);
+export async function downloadA4Pdf(
+  element,
+  filename = 'Surat-Desa-Ngimbang.pdf',
+  { scan = false, scanFilter = 'magic' } = {}
+) {
+  const dataUrl = await captureA4Element(element, scan, scanFilter);
 
   const pdf = new jsPDF({
     orientation: 'portrait',

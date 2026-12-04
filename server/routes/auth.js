@@ -8,6 +8,15 @@ const { getJakartaParts } = require('../utils/date');
 
 const router = express.Router();
 
+// In-memory brute-force rate limiter for login
+const loginAttempts = new Map();
+const MAX_LOGIN_ATTEMPTS = 8;
+const LOCK_WINDOW_MS = 10 * 60 * 1000;
+
+function getLoginAttemptKey(req, username) {
+  return `${req.ip || 'unknown'}:${String(username || '').trim().toLowerCase()}`;
+}
+
 router.get('/setup-status', (req, res) => {
   const db = getDb();
   const adminCount = db.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin'").get().cnt;
@@ -59,10 +68,26 @@ router.post('/login', (req, res) => {
     return res.status(400).json({ error: 'Username dan password wajib diisi.' });
   }
 
+  const attemptKey = getLoginAttemptKey(req, username);
+  const nowMs = Date.now();
+  const attemptRecord = loginAttempts.get(attemptKey);
+  if (attemptRecord && nowMs - attemptRecord.firstAt < LOCK_WINDOW_MS && attemptRecord.count >= MAX_LOGIN_ATTEMPTS) {
+    return res.status(429).json({
+      error: 'Terlalu banyak percobaan login gagal. Silakan coba lagi dalam beberapa menit.'
+    });
+  }
+
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(String(username).trim());
   if (!user || !bcrypt.compareSync(String(password), user.password_hash)) {
+    if (!attemptRecord || nowMs - attemptRecord.firstAt >= LOCK_WINDOW_MS) {
+      loginAttempts.set(attemptKey, { count: 1, firstAt: nowMs });
+    } else {
+      attemptRecord.count += 1;
+    }
     return res.status(401).json({ error: 'Username atau password salah.' });
   }
+
+  loginAttempts.delete(attemptKey);
 
   if (!user.is_active) {
     return res.status(403).json({ error: 'Akun Anda sedang dinonaktifkan. Hubungi Administrator.' });
@@ -93,6 +118,7 @@ router.post('/login', (req, res) => {
   res.cookie('sipandu_session', signToken(sessionId), {
     httpOnly: true,
     sameSite: 'lax',
+    secure: req.secure || req.headers['x-forwarded-proto'] === 'https',
     maxAge: days * 24 * 60 * 60 * 1000,
     path: '/'
   });

@@ -20,17 +20,30 @@ const logsRoutes = require('./routes/logs');
 const populationRoutes = require('./routes/population');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 
-// Seed 30 official templates on first run
+// Seed 30+ official templates on first run
 seedTemplates(getDb());
+
+// Security & privacy headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use(cookieParser());
 
-// Static uploaded assets (logo, signature, stamp)
-app.use('/uploads', express.static(UPLOADS_DIR));
+// Static uploaded assets (logo, signature, stamp) with strict CSP sandbox
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  next();
+}, express.static(UPLOADS_DIR));
 
 // API routes (disable HTTP caching so localhost:3000 and dev ports stay in sync)
 app.use('/api', (req, res, next) => {

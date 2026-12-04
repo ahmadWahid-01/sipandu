@@ -51,9 +51,21 @@ async function fetchPopulation() {
   }
 }
 
+const BPS_LOCAL_REGIONS = {
+  regencies: [
+    { code: '35.23', name: 'KABUPATEN TUBAN', population: 1272898, dataset: 'BPS Kab. Tuban 2025' }
+  ],
+  districts: [
+    { code: '35.23.18', name: 'PALANG', population: 90382, dataset: 'BPS Kec. Palang Dalam Angka' }
+  ],
+  villages: [
+    { code: '35.23.18.2007', name: 'NGIMBANG', population: 4496, dataset: 'BPS / Profil Desa Ngimbang' }
+  ]
+};
+
 router.get('/', requireAuth, async (req, res) => {
   if (cachedPopulation && Date.now() - cachedAt < CACHE_DURATION_MS) {
-    return res.json(cachedPopulation);
+    return res.json({ ...cachedPopulation, ...BPS_LOCAL_REGIONS });
   }
 
   try {
@@ -61,11 +73,16 @@ router.get('/', requireAuth, async (req, res) => {
     const data = await pendingRequest;
     cachedPopulation = data;
     cachedAt = Date.now();
-    return res.json(data);
+    return res.json({ ...data, ...BPS_LOCAL_REGIONS });
   } catch (error) {
     console.error('Gagal memuat data penduduk BPS:', error.message);
-    return res.status(502).json({
-      error: 'Data penduduk SUPAS 2025 dari BPS tidak dapat dimuat saat ini.'
+    return res.json({
+      source: 'Badan Pusat Statistik (BPS)',
+      dataset: 'BPS Kab. Tuban & SUPAS 2025',
+      sourceUrl: 'https://tubankab.bps.go.id/',
+      nationalPopulation: null,
+      provinces: [],
+      ...BPS_LOCAL_REGIONS
     });
   } finally {
     pendingRequest = null;
