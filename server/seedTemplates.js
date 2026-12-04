@@ -657,7 +657,7 @@ ${CITIZEN_TABLE_BLOCK}
   },
   {
     code: 'DTSEN',
-    category: 'Kesejahteraan Sosial',
+    category: 'Sosial dan Ekonomi',
     name: 'Surat Keterangan Pembaruan Data Sosial Ekonomi Keluarga (DTSEN)',
     klasifikasi_kode: '460',
     description: 'Surat keterangan dan pernyataan pembaruan Data Tunggal Sosial Ekonomi Nasional (DTSEN) tanpa kop surat.',

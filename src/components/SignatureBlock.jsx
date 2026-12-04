@@ -86,6 +86,7 @@ export function DualSignatureBlock({
   const stampSize = clamp(Number(settings.stamp_size || 84), 45, 300);
   const signatureAreaHeight = clamp(Number(settings.signature_area_height || 85), 40, 180);
   const isDigital = signatureMode === 'digital';
+  const resolvedApplicantSig = applicantSignature || settings.signature_applicant_path || '';
 
   return (
     <div className={`w-full text-black ${className}`}>
@@ -131,7 +132,7 @@ export function DualSignatureBlock({
               </>
             )}
           </div>
-          <div className="font-bold">({signer.displayName})</div>
+          <div className="font-bold whitespace-nowrap">({signer.displayName})</div>
         </div>
 
         {/* Kanan: Yang Mengusulkan */}
@@ -139,9 +140,9 @@ export function DualSignatureBlock({
           <div>{dateStr || 'Ngimbang, .......................'}</div>
           <div className="font-semibold">yang mengusulkan</div>
           <div className="relative flex items-center justify-center my-1" style={{ height: `${signatureAreaHeight}px` }}>
-            {applicantSignature ? (
+            {resolvedApplicantSig ? (
               <img
-                src={applicantSignature}
+                src={resolvedApplicantSig}
                 alt="Tanda Tangan Pengusul"
                 crossOrigin="anonymous"
                 className="object-contain pointer-events-none"
@@ -153,7 +154,7 @@ export function DualSignatureBlock({
               />
             ) : null}
           </div>
-          <div className="font-bold">({applicantName || '.................................'})</div>
+          <div className="font-bold whitespace-nowrap">({applicantName || '.................................'})</div>
         </div>
       </div>
 
@@ -262,7 +263,7 @@ export function SignatureBlock({
           </div>
         </div>
 
-        <div className="font-bold underline underline-offset-4 uppercase">
+        <div className="font-bold underline underline-offset-4 uppercase whitespace-nowrap">
           {signer.displayName}
         </div>
         {signer.nip && signer.nip !== '-' && (

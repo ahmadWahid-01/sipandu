@@ -280,17 +280,28 @@ export function MapPage() {
 
   const findLocalBpsPopulation = (region) => {
     if (!region) return null;
-    const norm = (v) => String(v || '').trim().toUpperCase();
+    const stripPrefix = (v) =>
+      String(v || '')
+        .trim()
+        .toUpperCase()
+        .replace(/^(KABUPATEN|KAB\.|KOTA|KECAMATAN|KEC\.|DESA|KELURAHAN|KEL\.)\s+/g, '')
+        .trim();
     const code = String(region.code || '').trim();
-    const name = norm(getRegionName(region));
+    const rawName = String(getRegionName(region) || '').trim().toUpperCase();
+    const cleanName = stripPrefix(rawName);
     const list = populationData?.regions || [
       ...(populationData?.regencies || []),
       ...(populationData?.districts || []),
       ...(populationData?.villages || [])
     ];
-    return list.find(
-      (item) => item.code === code || (item.level === region.level && name.includes(item.name))
-    ) || null;
+    return (
+      list.find((item) => {
+        if (item.code === code) return true;
+        if (item.level !== region.level) return false;
+        const itemClean = stripPrefix(item.name);
+        return cleanName === itemClean || cleanName.includes(itemClean) || itemClean.includes(cleanName);
+      }) || null
+    );
   };
 
   const localBpsMatch = selectedRegion ? findLocalBpsPopulation(selectedRegion) : null;
@@ -303,11 +314,12 @@ export function MapPage() {
 
   const handleSyncBps = async () => {
     setSyncingBps(true);
+    setPopulationError('');
     try {
       const data = await apiFetch('/api/population/sync', { method: 'POST' });
       setPopulationData(data);
-    } catch (err) {
-      setPopulationError(err.message);
+    } catch {
+      setPopulationRetry((attempt) => attempt + 1);
     } finally {
       setSyncingBps(false);
     }

@@ -621,99 +621,6 @@ export function SettingsPage({
                       className="w-full max-w-xs accent-theme cursor-pointer"
                     />
                   </div>
-                  <div className="max-w-xs">
-                    <label className="block text-xs font-bold text-accent mb-1">
-                      Efek &amp; Warna Stempel
-                    </label>
-                    <DropdownSelect
-                      disabled={!isAdmin}
-                      value={settings.stamp_effect || 'original'}
-                      onChange={(value) => updateField('stamp_effect', value)}
-                      ariaLabel="Efek stempel"
-                      options={STAMP_EFFECTS}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Sekretaris Desa TTD & Stempel */}
-              <div className="pt-6 border-t border-accent-border space-y-4">
-                <div>
-                  <h3 className="font-bold text-sm text-[#302820]">Tanda Tangan &amp; Stempel Sekretaris Desa</h3>
-                  <p className="text-xs text-accent-muted mt-0.5">
-                    Digunakan apabila penandatangan aktif dipilih sebagai Sekretaris Desa.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-accent mb-1">Nama Sekretaris Desa</label>
-                    <input
-                      type="text"
-                      disabled={!isAdmin}
-                      value={settings.sekdes_name || ''}
-                      onChange={(e) => updateField('sekdes_name', e.target.value)}
-                      placeholder="Contoh: BUDI SANTOSO, S.AP"
-                      className="w-full px-3 py-2 rounded-xl border border-accent-border bg-accent-subtle text-sm focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-accent mb-1">Jabatan Penandatangan</label>
-                    <input
-                      type="text"
-                      disabled={!isAdmin}
-                      value={settings.sekdes_title || 'a.n. Kepala Desa Ngimbang / Sekretaris Desa'}
-                      onChange={(e) => updateField('sekdes_title', e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-accent-border bg-accent-subtle text-sm focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <div className="h-28 w-full max-w-56 rounded-xl border-2 border-dashed border-accent-border bg-accent-subtle flex items-center justify-center overflow-hidden p-2">
-                      {settings.signature_sekdes_path ? (
-                        <img
-                          src={settings.signature_sekdes_path}
-                          alt="TTD Sekretaris Desa"
-                          className="max-w-full max-h-24 object-contain"
-                          style={{ filter: getSignatureFilterStyle(settings.signature_effect) }}
-                        />
-                      ) : (
-                        <span className="text-xs text-accent-muted italic">Belum diunggah</span>
-                      )}
-                    </div>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => handleUpload('signature_sekdes')}
-                        className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-                      >
-                        Unggah TTD Sekdes
-                      </button>
-                    )}
-                  </div>
-                  <div className="space-y-3">
-                    <div className="w-28 h-28 rounded-xl border-2 border-dashed border-accent-border bg-accent-subtle flex items-center justify-center overflow-hidden p-2">
-                      {settings.stamp_sekdes_path ? (
-                        <img
-                          src={settings.stamp_sekdes_path}
-                          alt="Stempel Sekdes"
-                          className="max-w-24 max-h-24 object-contain"
-                          style={{ filter: getStampFilterStyle(settings.stamp_effect) }}
-                        />
-                      ) : (
-                        <span className="text-xs text-accent-muted italic text-center">Pakai stempel desa</span>
-                      )}
-                    </div>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => handleUpload('stamp_sekdes')}
-                        className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-                      >
-                        Unggah Stempel Khusus Sekdes
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-accent-border">
@@ -1047,6 +954,50 @@ export function SettingsPage({
                       </button>
                     )}
                   </div>
+                </div>
+              </div>
+
+              {/* TTD Pengusul / Yang Mengajukan (khusus surat 2 TTD seperti DTSEN) */}
+              <div className="pt-6 border-t border-accent-border space-y-4">
+                <div>
+                  <h3 className="font-bold text-sm text-[#302820]">Tanda Tangan Saya Sebagai Yang Mengajukan (Pengusul)</h3>
+                  <p className="text-xs text-accent-muted mt-0.5">
+                    Digunakan otomatis pada kolom kanan (Yang Mengusulkan) untuk surat seperti DTSEN apabila tidak diunggah per surat.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="h-24 w-48 rounded-xl border-2 border-dashed border-accent-border bg-accent-subtle flex items-center justify-center overflow-hidden p-2">
+                    {settings.signature_applicant_path ? (
+                      <img
+                        src={settings.signature_applicant_path}
+                        alt="TTD Pengusul"
+                        className="max-w-full max-h-20 object-contain"
+                        style={{ filter: getSignatureFilterStyle(settings.signature_effect) }}
+                      />
+                    ) : (
+                      <span className="text-xs text-accent-muted italic">Belum diunggah</span>
+                    )}
+                  </div>
+                  {isAdmin && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleUpload('signature_applicant')}
+                        className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                      >
+                        Unggah TTD Pengusul
+                      </button>
+                      {settings.signature_applicant_path && (
+                        <button
+                          type="button"
+                          onClick={() => updateField('signature_applicant_path', '')}
+                          className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-accent-border bg-accent-subtle p-4">
