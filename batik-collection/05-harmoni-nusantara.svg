@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="100%" height="100%" role="img" aria-labelledby="title-harmoni desc-harmoni">
+  <title id="title-harmoni">Harmoni Nusantara – Flora &amp; Fauna (Batik SVG)</title>
+  <desc id="desc-harmoni">Motif batik mewah bertema ekosistem taman Nusantara dengan burung merak sebagai motif utama yang dikelilingi teratai, melati, sulur daun, kupu-kupu, burung kecil, dan capung dalam palet biru tua, emas, krem, cokelat, dan hijau zamrud.</desc>
+
+  <defs>
+    <!-- ========================================================= -->
+    <!-- 1. BURUNG MERAK UTAMA (EKOSISTEM TAMAN)                   -->
+    <!-- ========================================================= -->
+    <g id="merak">
+      <!-- Ekor kipas merak megah berpusat di belakang -->
+      <path d="M-12,8 C-48,-18 -90,-10 -106,24 C-86,44 -54,48 -24,32 C-48,48 -68,70 -72,94 C-44,88 -14,66 4,34 Z"
+            fill="#1B6B4D" stroke="#F7F0DE" stroke-width="1.8"/>
+      <!-- Mata bulu merak (emas & biru tua) -->
+      <g transform="translate(-76,18)">
+        <ellipse cx="0" cy="0" rx="8" ry="11" transform="rotate(20)" fill="#D4A63B" stroke="#102542" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="4.5" ry="6.5" transform="rotate(20)" fill="#102542"/>
+        <circle cx="0" cy="0" r="2.2" fill="#F2CC66"/>
+      </g>
+      <g transform="translate(-52,44)">
+        <ellipse cx="0" cy="0" rx="8" ry="11" transform="rotate(35)" fill="#D4A63B" stroke="#102542" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="4.5" ry="6.5" transform="rotate(35)" fill="#102542"/>
+        <circle cx="0" cy="0" r="2.2" fill="#F2CC66"/>
+      </g>
+      <g transform="translate(-50,70)">
+        <ellipse cx="0" cy="0" rx="7" ry="10" transform="rotate(45)" fill="#D4A63B" stroke="#102542" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="4" ry="5.5" transform="rotate(45)" fill="#102542"/>
+        <circle cx="0" cy="0" r="2" fill="#F2CC66"/>
+      </g>
+      <!-- Badan & sayap berukir emas -->
+      <path d="M-14,12 C-18,-6 2,-22 18,-10 C28,-2 24,20 6,26 C-6,28 -12,20 -14,12 Z" fill="#1D3E6E" stroke="#F2CC66" stroke-width="2"/>
+      <path d="M-6,8 C4,0 18,2 16,15 C8,20 -2,18 -6,8 Z" fill="#D4A63B" stroke="#102542" stroke-width="1.2"/>
+      <!-- Leher anggun & kepala -->
+      <path d="M10,-8 C18,-26 12,-48 26,-54 C34,-56 38,-48 30,-42 C24,-36 26,-20 18,-6 Z"
+            fill="#2B8F69" stroke="#F7F0DE" stroke-width="1.8"/>
+      <polygon points="33,-52 44,-48 33,-44" fill="#F2CC66" stroke="#102542" stroke-width="1.2"/>
+      <!-- Jambul mahkota -->
+      <path d="M26,-54 L20,-70 M28,-55 L28,-72 M30,-54 L36,-69" stroke="#F2CC66" stroke-width="1.3"/>
+      <circle cx="20" cy="-70" r="2.3" fill="#F2CC66"/>
+      <circle cx="28" cy="-72" r="2.3" fill="#F2CC66"/>
+      <circle cx="36" cy="-69" r="2.3" fill="#F2CC66"/>
+      <circle cx="29" cy="-49" r="1.8" fill="#F7F0DE"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 2. BUNGA TERATAI                                          -->
+    <!-- ========================================================= -->
+    <g id="teratai">
+      <g fill="#F7F0DE" stroke="#102542" stroke-width="1.8">
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(45)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(90)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(135)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(180)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(225)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(270)"/>
+        <path d="M0,0 C-12,-16 -14,-36 0,-46 C14,-36 12,-16 0,0 Z" transform="rotate(315)"/>
+      </g>
+      <g fill="#D4A63B" stroke="#102542" stroke-width="1.4">
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(22.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(67.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(112.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(157.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(202.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(247.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(292.5)"/>
+        <path d="M0,0 C-8,-10 -8,-22 0,-28 C8,-22 8,-10 0,0 Z" transform="rotate(337.5)"/>
+      </g>
+      <circle cx="0" cy="0" r="8" fill="#1B6B4D" stroke="#F2CC66" stroke-width="1.8"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 3. BUNGA MELATI                                           -->
+    <!-- ========================================================= -->
+    <g id="melati">
+      <g fill="#E5D8B9" stroke="#6B4423" stroke-width="1.5">
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z"/>
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z" transform="rotate(60)"/>
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z" transform="rotate(120)"/>
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z" transform="rotate(180)"/>
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z" transform="rotate(240)"/>
+        <path d="M0,0 C-7,-10 -9,-20 0,-26 C9,-20 7,-10 0,0 Z" transform="rotate(300)"/>
+      </g>
+      <circle cx="0" cy="0" r="5.5" fill="#D4A63B" stroke="#102542" stroke-width="1.2"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 4. DAUN, SULUR, RANTING & KUNCUP                          -->
+    <!-- ========================================================= -->
+    <g id="daun-sulur">
+      <path d="M-85,40 C-45,10 -15,15 15,-10 C45,-35 65,-25 85,-45" fill="none" stroke="#D4A63B" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M-25,10 C-42,-4 -44,-22 -30,-26 C-20,-28 -16,-14 -24,-10" fill="none" stroke="#F7F0DE" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Daun hijau zamrud -->
+      <path d="M-38,16 C-52,18 -62,32 -56,42 C-42,38 -36,28 -38,16 Z" fill="#2B8F69" stroke="#102542" stroke-width="1.5"/>
+      <path d="M25,-16 C38,-20 48,-34 42,-44 C28,-40 22,-30 25,-16 Z" fill="#2B8F69" stroke="#102542" stroke-width="1.5"/>
+      <!-- Kuncup bunga di ranting -->
+      <path d="M52,-28 C60,-40 70,-42 74,-34 C66,-26 58,-24 52,-28 Z" fill="#F7F0DE" stroke="#6B4423" stroke-width="1.4"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 5. BURUNG KECIL                                           -->
+    <!-- ========================================================= -->
+    <g id="burung-kecil">
+      <path d="M-18,6 L-30,14 L-26,4 Z" fill="#8C5C34" stroke="#102542" stroke-width="1.2"/>
+      <path d="M-20,6 C-16,-6 -2,-12 10,-6 C16,-12 24,-10 24,-2 C24,6 14,12 0,12 C-10,12 -16,10 -20,6 Z"
+            fill="#F2CC66" stroke="#102542" stroke-width="1.6"/>
+      <path d="M-10,2 C-4,-6 6,-6 10,2 C4,6 -4,6 -10,2 Z" fill="#1B6B4D" stroke="#102542" stroke-width="1.2"/>
+      <polygon points="24,-4 31,-1 24,2" fill="#6B4423" stroke="#102542" stroke-width="1"/>
+      <circle cx="19" cy="-4" r="1.5" fill="#102542"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 6. KUPU-KUPU & CAPUNG                                     -->
+    <!-- ========================================================= -->
+    <g id="kupu-kupu">
+      <path d="M0,-2 C-10,-14 -24,-16 -22,-2 C-20,8 -8,8 0,2 Z" fill="#F2CC66" stroke="#102542" stroke-width="1.5"/>
+      <path d="M0,-2 C10,-14 24,-16 22,-2 C20,8 8,8 0,2 Z" fill="#F2CC66" stroke="#102542" stroke-width="1.5"/>
+      <path d="M0,2 C-8,6 -16,16 -10,20 C-4,22 0,12 0,4 Z" fill="#2B8F69" stroke="#102542" stroke-width="1.4"/>
+      <path d="M0,2 C8,6 16,16 10,20 C4,22 0,12 0,4 Z" fill="#2B8F69" stroke="#102542" stroke-width="1.4"/>
+      <circle cx="-14" cy="-4" r="2.5" fill="#102542"/>
+      <circle cx="14" cy="-4" r="2.5" fill="#102542"/>
+      <ellipse cx="0" cy="3" rx="2.2" ry="9" fill="#6B4423"/>
+    </g>
+
+    <g id="capung">
+      <!-- Sayap transparan berurat -->
+      <path d="M0,-4 C-14,-14 -28,-10 -24,-2 C-18,2 -6,0 0,-2 Z" fill="#F7F0DE" fill-opacity="0.85" stroke="#102542" stroke-width="1.2"/>
+      <path d="M0,-4 C14,-14 28,-10 24,-2 C18,2 6,0 0,-2 Z" fill="#F7F0DE" fill-opacity="0.85" stroke="#102542" stroke-width="1.2"/>
+      <path d="M0,0 C-12,0 -22,6 -18,12 C-12,12 -4,6 0,2 Z" fill="#E5D8B9" fill-opacity="0.85" stroke="#102542" stroke-width="1.2"/>
+      <path d="M0,0 C12,0 22,6 18,12 C12,12 4,6 0,2 Z" fill="#E5D8B9" fill-opacity="0.85" stroke="#102542" stroke-width="1.2"/>
+      <!-- Badan panjang capung -->
+      <line x1="0" y1="-10" x2="0" y2="20" stroke="#D4A63B" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="0" cy="-11" r="3" fill="#2B8F69" stroke="#102542" stroke-width="1"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 7. POLA SEAMLESS REPEAT (PATTERN)                         -->
+    <!-- ========================================================= -->
+    <pattern id="batik-harmoni-nusantara" width="440" height="440" patternUnits="userSpaceOnUse" patternTransform="rotate(-12) scale(0.88)">
+      <!-- Latar dasar biru tua malam mewah -->
+      <rect width="440" height="440" fill="#102542"/>
+      <!-- Bingkai sulur taman -->
+      <path d="M0,220 Q110,160 220,220 T440,220 M220,0 Q280,110 220,220 T220,440" fill="none" stroke="#1D3E6E" stroke-width="2.5"/>
+
+      <!-- Sulur tanaman penghubung ekosistem -->
+      <use href="#daun-sulur" transform="translate(115, 115) rotate(-25)"/>
+      <use href="#daun-sulur" transform="translate(325, 325) rotate(155)"/>
+      <use href="#daun-sulur" transform="translate(325, 115) rotate(65)"/>
+      <use href="#daun-sulur" transform="translate(115, 325) rotate(-115)"/>
+
+      <!-- Motif Utama: Burung Merak di pusat -->
+      <use href="#merak" transform="translate(235, 220) scale(1.05)"/>
+
+      <!-- Teratai di keempat sudut (wrapped seamless) -->
+      <use href="#teratai" transform="translate(0, 0)"/>
+      <use href="#teratai" transform="translate(440, 0)"/>
+      <use href="#teratai" transform="translate(0, 440)"/>
+      <use href="#teratai" transform="translate(440, 440)"/>
+
+      <!-- Melati di tepi atas/bawah/kiri/kanan (wrapped seamless) -->
+      <use href="#melati" transform="translate(220, 0)"/>
+      <use href="#melati" transform="translate(220, 440)"/>
+      <use href="#melati" transform="translate(0, 220)"/>
+      <use href="#melati" transform="translate(440, 220)"/>
+
+      <!-- Burung kecil, kupu-kupu, & capung di antara sulur -->
+      <use href="#burung-kecil" transform="translate(110, 95) rotate(-10)"/>
+      <use href="#kupu-kupu" transform="translate(335, 105) rotate(25) scale(0.95)"/>
+      <use href="#capung" transform="translate(105, 320) rotate(-35)"/>
+      <use href="#burung-kecil" transform="translate(330, 335) scale(-0.9, 0.9)"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#batik-harmoni-nusantara)"/>
+</svg>

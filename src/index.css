@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-size: 22px;
+    --color-dark-brown: #593A2B;
+    --color-brown: #80543B;
+    --color-soft-brown: #A77B5B;
+    --accent: #593A2B;
+    --accent-fill: #593A2B;
+    --accent-hover: #80543B;
+    --accent-soft: #F5EFE6;
+    --accent-subtle: #FAF8F5;
+    --accent-soft-strong: #EAE0D0;
+    --accent-border: #DFD3C3;
+    --accent-readable: #593A2B;
+    --accent-dark: #4B3E33;
+    --accent-muted: #6E5D4F;
+    --accent-contrast: #FFFFFF;
+    --color-cream: #F5EFE6;
+    --color-light-bg: #FAF8F5;
+    --color-text: #302820;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--accent-subtle);
+    color: #302820;
+  }
+}
+
+.bg-accent {
+  background-color: var(--accent-fill) !important;
+  color: var(--accent-contrast) !important;
+}
+.bg-accent:hover {
+  background-color: var(--accent-hover) !important;
+}
+.text-accent {
+  color: var(--accent-readable) !important;
+}
+.border-accent {
+  border-color: var(--accent) !important;
+}
+.bg-accent-gradient {
+  background: linear-gradient(135deg, var(--accent-fill) 0%, var(--accent-hover) 100%) !important;
+  color: var(--accent-contrast) !important;
+}
+.bg-accent-gradient .text-white,
+.bg-accent .text-white {
+  color: var(--accent-contrast) !important;
+}
+
+.bg-accent-hover {
+  background-color: var(--accent-hover) !important;
+  color: var(--accent-contrast) !important;
+}
+.hover\:bg-accent-hover:hover {
+  background-color: var(--accent-hover) !important;
+}
+.bg-accent-soft,
+.hover\:bg-accent-soft:hover {
+  background-color: var(--accent-soft) !important;
+}
+.bg-accent-subtle,
+.hover\:bg-accent-subtle:hover {
+  background-color: var(--accent-subtle) !important;
+}
+.bg-accent-soft-strong,
+.hover\:bg-accent-soft-strong:hover {
+  background-color: var(--accent-soft-strong) !important;
+}
+.text-accent-on {
+  color: var(--accent-contrast) !important;
+}
+.text-accent-on-muted {
+  color: color-mix(in srgb, var(--accent-contrast) 90%, transparent) !important;
+}
+.text-accent-on-soft {
+  color: color-mix(in srgb, var(--accent-contrast) 80%, transparent) !important;
+}
+.text-accent-on\/85 {
+  color: color-mix(in srgb, var(--accent-contrast) 85%, transparent) !important;
+}
+.text-accent-dark {
+  color: var(--accent-dark) !important;
+}
+.text-accent-muted,
+.placeholder-accent-muted::placeholder {
+  color: var(--accent-muted) !important;
+}
+.hover\:text-accent:hover {
+  color: var(--accent-readable) !important;
+}
+.hover\:text-accent-dark:hover {
+  color: var(--accent-dark) !important;
+}
+.border-accent-border {
+  border-color: var(--accent-border) !important;
+}
+.focus\:border-accent:focus {
+  border-color: var(--accent) !important;
+}
+.focus\:ring-accent:focus {
+  --tw-ring-color: var(--accent) !important;
+}
+.ring-accent-border {
+  --tw-ring-color: var(--accent-border) !important;
+}
+.accent-theme {
+  accent-color: var(--accent) !important;
+}
+.divide-accent-border > :not(:last-child) {
+  border-color: var(--accent-border) !important;
+}
+
+.login-brand-panel::after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 34px;
+  background: radial-gradient(circle at 100% 17px, #ffffff 17px, transparent 17.5px) right top / 34px 34px repeat-y;
+  pointer-events: none;
+}
+
+:where(.bg-white[class*="rounded-"]) {
+  box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--accent) 42%, transparent),
+    0 1px 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.shadow-sm {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 1px 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.shadow-md {
+  box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.shadow-lg {
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 4px 6px -4px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.shadow-xl {
+  box-shadow: 0 20px 25px -5px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 8px 10px -6px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.shadow-2xl {
+  box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+/* Table density presets */
+body.density-compact table td,
+body.density-compact table th {
+  padding-top: 0.4rem !important;
+  padding-bottom: 0.4rem !important;
+}
+body.density-comfortable table td,
+body.density-comfortable table th {
+  padding-top: 0.95rem !important;
+  padding-bottom: 0.95rem !important;
+}
+
+.font-mono-code {
+  font-family: 'Space Mono', monospace;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--accent-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
+/* A4 page uses physical millimetre dimensions; preview containers scale it for screen. */
+.a4-sheet {
+  width: 210mm;
+  height: 297mm;
+  min-height: 297mm;
+  background: #ffffff;
+  color: #000000 !important;
+  box-shadow: 0 10px 30px rgba(48, 40, 32, 0.12);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Pastikan semua teks dalam A4 berwarna hitam (tidak pudar saat export) */
+.a4-sheet,
+.a4-sheet * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color: inherit;
+}
+
+.a4-sheet p,
+.a4-sheet td,
+.a4-sheet th,
+.a4-sheet span,
+.a4-sheet div {
+  color: #000000 !important;
+}
+
+.a4-body p {
+  margin-bottom: 10px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body > :not(.print-modal) {
+    display: none !important;
+  }
+  .print-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  .print-modal-panel {
+    width: 210mm !important;
+    max-width: none !important;
+    height: 297mm !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .print-modal-header {
+    display: none !important;
+  }
+  .print-modal-body {
+    display: block !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .print-only-container {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  .a4-sheet {
+    box-shadow: none !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    margin: 0 auto !important;
+  }
+}
+
+@keyframes sipandu-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--accent-soft) 25%,
+    var(--accent-soft-strong) 50%,
+    var(--accent-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: sipandu-shimmer 1.6s ease-in-out infinite;
+}

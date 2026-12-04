@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="100%" height="100%" role="img" aria-labelledby="title-garuda desc-garuda">
+  <title id="title-garuda">Garuda Kencana – Fauna Burung (Batik SVG)</title>
+  <desc id="desc-garuda">Motif batik klasik Nusantara bertema fauna burung dengan burung Garuda sebagai motif utama, burung merak bermata bulu, burung cenderawasih berekor panjang, serta ornamen bulu dan geometris dalam palet cokelat sogan, emas, hitam, krem, dan merah marun.</desc>
+
+  <defs>
+    <!-- ========================================================= -->
+    <!-- 1. ORNAMEN GEOMETRIS & ISEN-ISEN PENGISI RUANG            -->
+    <!-- ========================================================= -->
+    <g id="isen-geometris">
+      <!-- Belah ketupat kawung-banji kecil -->
+      <polygon points="0,-16 14,0 0,16 -14,0" fill="#6E191E" stroke="#D9A73E" stroke-width="1.4"/>
+      <polygon points="0,-9 8,0 0,9 -8,0" fill="#F6EBD4" stroke="#1A1412" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2.8" fill="#1A1412"/>
+      <!-- Titik cecek sudut -->
+      <circle cx="-18" cy="-12" r="1.6" fill="#D9A73E"/>
+      <circle cx="18" cy="-12" r="1.6" fill="#D9A73E"/>
+      <circle cx="-18" cy="12" r="1.6" fill="#D9A73E"/>
+      <circle cx="18" cy="12" r="1.6" fill="#D9A73E"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 2. ORNAMEN BULU KECIL                                     -->
+    <!-- ========================================================= -->
+    <g id="ornamen-bulu">
+      <path d="M0,26 C-10,14 -12,-6 0,-26 C12,-6 10,14 0,26 Z" fill="#9E552B" stroke="#1A1412" stroke-width="1.6"/>
+      <path d="M0,22 C-6,12 -7,-4 0,-18 C7,-4 6,12 0,22 Z" fill="#F5CE6B" stroke="#1A1412" stroke-width="1"/>
+      <line x1="0" y1="26" x2="0" y2="-22" stroke="#1A1412" stroke-width="1.3"/>
+      <path d="M0,10 L-6,4 M0,2 L-7,-4 M0,-6 L-5,-12 M0,10 L6,4 M0,2 L7,-4 M0,-6 L5,-12" stroke="#6E191E" stroke-width="1" fill="none"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 3. BURUNG GARUDA (MOTIF UTAMA)                            -->
+    <!-- ========================================================= -->
+    <g id="garuda">
+      <!-- Sayap kiri (Lar Sawatan) berlapis -->
+      <path d="M-10,6 C-34,14 -68,18 -92,-8 C-76,-16 -56,-12 -40,-18 C-62,-24 -84,-34 -96,-54 C-74,-54 -52,-42 -36,-38 C-52,-52 -66,-68 -72,-84 C-50,-76 -30,-56 -16,-32 Z"
+            fill="#6E191E" stroke="#1A1412" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Lapisan sayap kiri emas -->
+      <path d="M-12,2 C-32,8 -56,6 -72,-12 C-58,-16 -42,-14 -30,-20 C-46,-26 -62,-36 -70,-50 C-50,-48 -34,-34 -20,-20 Z"
+            fill="#D9A73E" stroke="#1A1412" stroke-width="1.5"/>
+      <!-- Sayap kanan (Lar Sawatan) berlapis -->
+      <path d="M10,6 C34,14 68,18 92,-8 C76,-16 56,-12 40,-18 C62,-24 84,-34 96,-54 C74,-54 52,-42 36,-38 C52,-52 66,-68 72,-84 C50,-76 30,-56 16,-32 Z"
+            fill="#6E191E" stroke="#1A1412" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Lapisan sayap kanan emas -->
+      <path d="M12,2 C32,8 56,6 72,-12 C58,-16 42,-14 30,-20 C46,-26 62,-36 70,-50 C50,-48 34,-34 20,-20 Z"
+            fill="#D9A73E" stroke="#1A1412" stroke-width="1.5"/>
+
+      <!-- Ekor Garuda mengipas ke bawah -->
+      <g fill="#9E552B" stroke="#1A1412" stroke-width="1.8">
+        <path d="M0,22 C-10,44 -22,68 -28,84 C-16,82 -6,70 0,52 Z"/>
+        <path d="M0,22 C10,44 22,68 28,84 C16,82 6,70 0,52 Z"/>
+        <path d="M0,22 C-8,48 -8,74 0,92 C8,74 8,48 0,22 Z" fill="#F6EBD4"/>
+      </g>
+      <line x1="0" y1="30" x2="0" y2="82" stroke="#6E191E" stroke-width="1.4"/>
+
+      <!-- Badan & dada Garuda -->
+      <path d="M0,-32 C-18,-22 -22,6 -12,24 C-6,32 6,32 12,24 C22,6 18,-22 0,-32 Z"
+            fill="#F6EBD4" stroke="#1A1412" stroke-width="2"/>
+      <!-- Ukiran sisik/bulu dada (isen sawut) -->
+      <path d="M-10,-8 Q0,-2 10,-8 M-12,2 Q0,10 12,2 M-9,13 Q0,20 9,13" fill="none" stroke="#7A3E1D" stroke-width="1.5"/>
+
+      <!-- Kepala, mahkota & paruh Garuda -->
+      <path d="M-10,-30 C-14,-44 -6,-56 4,-54 C14,-52 18,-42 12,-32 Z" fill="#D9A73E" stroke="#1A1412" stroke-width="1.8"/>
+      <!-- Paruh tajam melengkung ke kanan -->
+      <path d="M12,-46 C24,-46 30,-38 26,-32 C22,-36 16,-38 10,-36 Z" fill="#F6EBD4" stroke="#1A1412" stroke-width="1.6"/>
+      <!-- Mahkota Garuda -->
+      <path d="M-10,-46 L-14,-64 L-4,-54 L2,-68 L8,-54 L16,-62 L10,-44 Z" fill="#94252B" stroke="#1A1412" stroke-width="1.5"/>
+      <!-- Mata Garuda -->
+      <circle cx="4" cy="-43" r="2.6" fill="#1A1412"/>
+      <circle cx="4.8" cy="-43.5" r="0.9" fill="#F6EBD4"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 4. BURUNG MERAK DENGAN DETAIL MATA BULU                   -->
+    <!-- ========================================================= -->
+    <g id="merak">
+      <!-- Ekor merak melengkung megah ke belakang -->
+      <path d="M-8,12 C-34,18 -68,36 -84,64 C-64,68 -40,62 -18,46 C-34,58 -46,74 -50,90 C-30,84 -10,66 4,40 Z"
+            fill="#7A3E1D" stroke="#1A1412" stroke-width="1.8"/>
+      <!-- Mata bulu merak (ocelli) -->
+      <g transform="translate(-58,52)">
+        <ellipse cx="0" cy="0" rx="8" ry="11" transform="rotate(35)" fill="#D9A73E" stroke="#1A1412" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="4.5" ry="6.5" transform="rotate(35)" fill="#6E191E"/>
+        <circle cx="0" cy="0" r="2.2" fill="#1A1412"/>
+      </g>
+      <g transform="translate(-36,68)">
+        <ellipse cx="0" cy="0" rx="7.5" ry="10" transform="rotate(25)" fill="#D9A73E" stroke="#1A1412" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="4" ry="5.8" transform="rotate(25)" fill="#6E191E"/>
+        <circle cx="0" cy="0" r="2" fill="#1A1412"/>
+      </g>
+      <g transform="translate(-72,34)">
+        <ellipse cx="0" cy="0" rx="6.5" ry="9" transform="rotate(45)" fill="#D9A73E" stroke="#1A1412" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="3.5" ry="5" transform="rotate(45)" fill="#6E191E"/>
+        <circle cx="0" cy="0" r="1.8" fill="#1A1412"/>
+      </g>
+      <!-- Badan & sayap merak -->
+      <path d="M-12,14 C-16,-4 0,-18 14,-8 C24,0 22,18 6,24 C-4,26 -10,20 -12,14 Z" fill="#94252B" stroke="#1A1412" stroke-width="1.8"/>
+      <path d="M-4,8 C4,0 16,2 14,14 C6,18 -2,16 -4,8 Z" fill="#F5CE6B" stroke="#1A1412" stroke-width="1.2"/>
+      <!-- Leher jenjang berbentuk S & kepala -->
+      <path d="M8,-6 C16,-22 10,-42 22,-48 C28,-50 32,-44 26,-38 C20,-34 22,-18 16,-4 Z"
+            fill="#F6EBD4" stroke="#1A1412" stroke-width="1.8"/>
+      <!-- Paruh & jambul 3 tangkai -->
+      <polygon points="28,-46 37,-43 28,-40" fill="#D9A73E" stroke="#1A1412" stroke-width="1.2"/>
+      <path d="M22,-48 L16,-62 M24,-49 L24,-64 M26,-48 L32,-61" stroke="#1A1412" stroke-width="1.2"/>
+      <circle cx="16" cy="-62" r="2.2" fill="#D9A73E"/>
+      <circle cx="24" cy="-64" r="2.2" fill="#D9A73E"/>
+      <circle cx="32" cy="-61" r="2.2" fill="#D9A73E"/>
+      <circle cx="24" cy="-44" r="1.8" fill="#1A1412"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 5. BURUNG CENDERAWASIH BEREKOR PANJANG                    -->
+    <!-- ========================================================= -->
+    <g id="cenderawasih">
+      <!-- Pita ekor panjang melambai -->
+      <path d="M-10,10 C-36,28 -68,30 -88,10" fill="none" stroke="#F5CE6B" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-10,14 C-38,44 -72,56 -96,42" fill="none" stroke="#D9A73E" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Rumbai bulu ekor kuning emas -->
+      <path d="M-6,8 C-28,16 -52,18 -70,4 C-48,2 -26,-2 -6,8 Z" fill="#F5CE6B" stroke="#1A1412" stroke-width="1.4"/>
+      <path d="M-8,12 C-32,26 -54,36 -74,28 C-54,18 -30,12 -8,12 Z" fill="#D9A73E" stroke="#1A1412" stroke-width="1.4"/>
+      <!-- Sayap mengembang -->
+      <path d="M-2,-4 C-16,-24 -36,-38 -52,-32 C-42,-16 -24,-6 -6,4 Z" fill="#6E191E" stroke="#1A1412" stroke-width="1.8"/>
+      <path d="M2,-6 C-4,-28 -14,-46 -28,-46 C-24,-28 -14,-14 0,-2 Z" fill="#F6EBD4" stroke="#1A1412" stroke-width="1.5"/>
+      <!-- Badan & kepala cenderawasih -->
+      <path d="M-12,10 C-4,-6 12,-14 22,-8 C28,-4 24,10 10,16 C0,18 -8,16 -12,10 Z" fill="#9E552B" stroke="#1A1412" stroke-width="1.8"/>
+      <circle cx="22" cy="-12" r="7" fill="#F5CE6B" stroke="#1A1412" stroke-width="1.6"/>
+      <polygon points="28,-14 38,-11 28,-8" fill="#F6EBD4" stroke="#1A1412" stroke-width="1.2"/>
+      <circle cx="23" cy="-13" r="1.6" fill="#1A1412"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 6. POLA SEAMLESS REPEAT (PATTERN)                         -->
+    <!-- ========================================================= -->
+    <pattern id="batik-garuda-kencana" width="440" height="440" patternUnits="userSpaceOnUse" patternTransform="rotate(14) scale(0.86)">
+      <!-- Latar dasar hitam pekat elegan khas batik keraton -->
+      <rect width="440" height="440" fill="#1A1412"/>
+      <!-- Bingkai kisi geometris diagonal -->
+      <path d="M0,0 L440,440 M440,0 L0,440" stroke="#2E241F" stroke-width="3"/>
+      <path d="M220,0 L440,220 L220,440 L0,220 Z" fill="none" stroke="#7A3E1D" stroke-width="1.6" stroke-dasharray="5 5"/>
+
+      <!-- Isen-isen geometris pengisi ruang -->
+      <use href="#isen-geometris" x="110" y="55"/>
+      <use href="#isen-geometris" x="330" y="55"/>
+      <use href="#isen-geometris" x="110" y="385"/>
+      <use href="#isen-geometris" x="330" y="385"/>
+
+      <!-- Ornamen bulu kecil di empat sisi -->
+      <use href="#ornamen-bulu" transform="translate(75, 220) rotate(-30)"/>
+      <use href="#ornamen-bulu" transform="translate(365, 220) rotate(30)"/>
+      <use href="#ornamen-bulu" transform="translate(220, 85) rotate(180) scale(0.85)"/>
+      <use href="#ornamen-bulu" transform="translate(220, 355) scale(0.85)"/>
+
+      <!-- Motif Utama: Burung Garuda di pusat -->
+      <use href="#garuda" x="220" y="220"/>
+
+      <!-- Burung Merak di tepi atas & bawah (wrapped seamless, arah berlawanan) -->
+      <use href="#merak" transform="translate(220, 0) scale(0.85)"/>
+      <use href="#merak" transform="translate(220, 440) scale(0.85)"/>
+
+      <!-- Burung Cenderawasih di tepi kiri & kanan (arah berlawanan dengan merak) -->
+      <use href="#cenderawasih" transform="translate(0, 220) scale(-0.88, 0.88)"/>
+      <use href="#cenderawasih" transform="translate(440, 220) scale(-0.88, 0.88)"/>
+
+      <!-- Garuda mini di keempat sudut (wrapped seamless, arah terbalik) -->
+      <use href="#garuda" transform="translate(0, 0) scale(0.65, -0.65)"/>
+      <use href="#garuda" transform="translate(440, 0) scale(0.65, -0.65)"/>
+      <use href="#garuda" transform="translate(0, 440) scale(0.65, -0.65)"/>
+      <use href="#garuda" transform="translate(440, 440) scale(0.65, -0.65)"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#batik-garuda-kencana)"/>
+</svg>

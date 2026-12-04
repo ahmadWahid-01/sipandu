@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koleksi Motif Batik Nusantara – 6 Tema SVG Murni</title>
+  <style>
+    :root {
+      --bg: #14110f;
+      --card: #1f1a17;
+      --border: #382e27;
+      --text: #f5ecd8;
+      --muted: #b8aa96;
+      --gold: #d4a843;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+    header p { color: var(--muted); max-width: 720px; margin: 0 auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0d0b0a;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .preview object {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .body {
+      padding: 1.4rem 1.5rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      flex: 1;
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(212, 168, 67, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(212, 168, 67, 0.35);
+    }
+    .body h2 { font-size: 1.25rem; color: #fff; }
+    .meta { font-size: 0.9rem; color: var(--muted); }
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem 0.2rem 0.3rem;
+      border-radius: 999px;
+    }
+    .swatch span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-block;
+    }
+    .actions {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #1a1412;
+    }
+    .btn-primary:hover { background: #e3b955; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.06); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Koleksi Motif Batik Tradisional Nusantara</h1>
+      <p>6 Tema Orisinal Dibuat 100% dengan Kode SVG Murni (Kurva Bézier, &lt;defs&gt;, &lt;pattern&gt;, &lt;patternTransform&gt;, Seamless Repeat)</p>
+    </header>
+
+    <main class="grid">
+      <!-- 1. SEKAR NUSANTARA -->
+      <article class="card">
+        <div class="preview">
+          <object data="01-sekar-nusantara.svg" type="image/svg+xml" aria-label="Sekar Nusantara"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Flora</span>
+          <h2>1. Sekar Nusantara – Flora Elegan</h2>
+          <p class="meta"><strong>Karakter:</strong> Elegan, klasik, detail, dan terinspirasi batik tradisional Jawa dengan pola pengulangan diagonal &amp; simetris.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#6E3B1E"></span>Sogan #6E3B1E</div>
+            <div class="swatch"><span style="background:#F5ECD8"></span>Krem #F5ECD8</div>
+            <div class="swatch"><span style="background:#2F180C"></span>Cokelat Tua #2F180C</div>
+            <div class="swatch"><span style="background:#D4A843"></span>Emas #D4A843</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="01-sekar-nusantara.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="01-sekar-nusantara.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. ALAS LESTARI -->
+      <article class="card">
+        <div class="preview">
+          <object data="02-alas-lestari.svg" type="image/svg+xml" aria-label="Alas Lestari"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Flora</span>
+          <h2>2. Alas Lestari – Flora Tropis</h2>
+          <p class="meta"><strong>Karakter:</strong> Natural, tropis, artistik, dan modern dengan daun pisang, bunga sepatu, anggrek, pakis, dan monstera.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#163826"></span>Hijau Tua #163826</div>
+            <div class="swatch"><span style="background:#5A6E38"></span>Hijau Zaitun #5A6E38</div>
+            <div class="swatch"><span style="background:#F4EFE0"></span>Krem #F4EFE0</div>
+            <div class="swatch"><span style="background:#5C3D24"></span>Cokelat #5C3D24</div>
+            <div class="swatch"><span style="background:#D9A426"></span>Emas #D9A426</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="02-alas-lestari.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="02-alas-lestari.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. GARUDA KENCANA -->
+      <article class="card">
+        <div class="preview">
+          <object data="03-garuda-kencana.svg" type="image/svg+xml" aria-label="Garuda Kencana"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Fauna</span>
+          <h2>3. Garuda Kencana – Fauna Burung</h2>
+          <p class="meta"><strong>Karakter:</strong> Megah, klasik, bernuansa budaya Nusantara dengan Garuda, merak bermata bulu, cenderawasih, dan isen geometris.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#7A3E1D"></span>Sogan #7A3E1D</div>
+            <div class="swatch"><span style="background:#D9A73E"></span>Emas #D9A73E</div>
+            <div class="swatch"><span style="background:#1A1412"></span>Hitam #1A1412</div>
+            <div class="swatch"><span style="background:#F6EBD4"></span>Krem #F6EBD4</div>
+            <div class="swatch"><span style="background:#6E191E"></span>Marun #6E191E</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="03-garuda-kencana.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="03-garuda-kencana.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. SATWA NUSANTARA -->
+      <article class="card">
+        <div class="preview">
+          <object data="04-satwa-nusantara.svg" type="image/svg+xml" aria-label="Satwa Nusantara"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Fauna</span>
+          <h2>4. Satwa Nusantara – Fauna Darat</h2>
+          <p class="meta"><strong>Karakter:</strong> Etnik, eksotis, dan dekoratif dengan harimau bergaris, rusa bertanduk, gajah berbelalai, serta kupu-kupu.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#362013"></span>Cokelat Tua #362013</div>
+            <div class="swatch"><span style="background:#C85A28"></span>Oranye Tanah #C85A28</div>
+            <div class="swatch"><span style="background:#F5EAD6"></span>Krem #F5EAD6</div>
+            <div class="swatch"><span style="background:#1C1815"></span>Hitam #1C1815</div>
+            <div class="swatch"><span style="background:#758547"></span>Zaitun #758547</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="04-satwa-nusantara.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="04-satwa-nusantara.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. HARMONI NUSANTARA -->
+      <article class="card">
+        <div class="preview">
+          <object data="05-harmoni-nusantara.svg" type="image/svg+xml" aria-label="Harmoni Nusantara"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Flora &amp; Fauna</span>
+          <h2>5. Harmoni Nusantara – Flora &amp; Fauna</h2>
+          <p class="meta"><strong>Karakter:</strong> Mewah dan harmonis layaknya ekosistem taman dengan burung merak utama, teratai, melati, burung kecil, kupu-kupu, dan capung.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#102542"></span>Biru Tua #102542</div>
+            <div class="swatch"><span style="background:#D4A63B"></span>Emas #D4A63B</div>
+            <div class="swatch"><span style="background:#F7F0DE"></span>Krem #F7F0DE</div>
+            <div class="swatch"><span style="background:#6B4423"></span>Cokelat #6B4423</div>
+            <div class="swatch"><span style="background:#1B6B4D"></span>Zamrud #1B6B4D</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="05-harmoni-nusantara.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="05-harmoni-nusantara.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. TAMAN KEHIDUPAN -->
+      <article class="card">
+        <div class="preview">
+          <object data="06-taman-kehidupan.svg" type="image/svg+xml" aria-label="Taman Kehidupan"></object>
+        </div>
+        <div class="body">
+          <span class="badge">Kategori: Flora &amp; Fauna Tropis</span>
+          <h2>6. Taman Kehidupan – Flora &amp; Fauna Tropis</h2>
+          <p class="meta"><strong>Karakter:</strong> Artistik, kaya detail, dan kontemporer dengan cenderawasih dominan, monstera, anggrek, bunga sepatu, kelelawar buah, dan capung.</p>
+          <div class="palette">
+            <div class="swatch"><span style="background:#123524"></span>Hijau Hutan #123524</div>
+            <div class="swatch"><span style="background:#135E66"></span>Biru Teal #135E66</div>
+            <div class="swatch"><span style="background:#E0A82E"></span>Kuning Emas #E0A82E</div>
+            <div class="swatch"><span style="background:#F5EFE0"></span>Krem #F5EFE0</div>
+            <div class="swatch"><span style="background:#5E3C23"></span>Cokelat Tanah #5E3C23</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="06-taman-kehidupan.svg" target="_blank">Buka SVG Penuh</a>
+            <a class="btn btn-secondary" href="06-taman-kehidupan.svg" download>Unduh SVG</a>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

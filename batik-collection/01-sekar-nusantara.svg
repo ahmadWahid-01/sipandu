@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="100%" height="100%" role="img" aria-labelledby="title-sekar desc-sekar">
+  <title id="title-sekar">Sekar Nusantara – Flora Elegan (Batik SVG)</title>
+  <desc id="desc-sekar">Motif batik tradisional Jawa bertema flora elegan dengan bunga melati berlapis, teratai simetris, daun menjalar, sulur, ranting, dan tunas dalam palet cokelat sogan, krem, cokelat tua, dan emas.</desc>
+
+  <defs>
+    <!-- ========================================================= -->
+    <!-- 1. ISEN-ISEN LATAR (CECEK & TRUNTUM HALUS)                -->
+    <!-- ========================================================= -->
+    <g id="isen-cecek-sekar">
+      <circle cx="0" cy="0" r="1.8" fill="#D4A843" opacity="0.55"/>
+      <circle cx="14" cy="8" r="1.3" fill="#EAD8B8" opacity="0.4"/>
+      <circle cx="-12" cy="10" r="1.3" fill="#EAD8B8" opacity="0.4"/>
+      <circle cx="8" cy="-14" r="1.4" fill="#D4A843" opacity="0.45"/>
+      <circle cx="-10" cy="-11" r="1.2" fill="#8B4D28" opacity="0.5"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 2. ORNAMEN BUNGA MELATI BERLAPIS                          -->
+    <!-- ========================================================= -->
+    <g id="melati">
+      <!-- Halo/lingkaran luar halus khas truntum -->
+      <circle cx="0" cy="0" r="64" fill="none" stroke="#8B4D28" stroke-width="1.2" stroke-dasharray="3 5"/>
+      <!-- Kelopak luar (8 kelopak simetris dengan kurva Bézier) -->
+      <g id="melati-outer-petals" fill="#EAD8B8" stroke="#2F180C" stroke-width="2" stroke-linejoin="round">
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(45)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(90)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(135)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(180)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(225)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(270)"/>
+        <path d="M0,0 C-14,-20 -20,-44 0,-60 C20,-44 14,-20 0,0 Z" transform="rotate(315)"/>
+      </g>
+      <!-- Detail urat kelopak luar (sawut) -->
+      <g stroke="#6E3B1E" stroke-width="1" stroke-linecap="round">
+        <line x1="0" y1="-18" x2="0" y2="-48"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(45)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(90)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(135)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(180)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(225)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(270)"/>
+        <line x1="0" y1="-18" x2="0" y2="-48" transform="rotate(315)"/>
+      </g>
+      <!-- Kelopak dalam berlapis (6 kelopak) -->
+      <g id="melati-inner-petals" fill="#F5ECD8" stroke="#4A2613" stroke-width="1.8">
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(22.5)"/>
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(82.5)"/>
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(142.5)"/>
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(202.5)"/>
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(262.5)"/>
+        <path d="M0,0 C-10,-14 -12,-30 0,-38 C12,-30 10,-14 0,0 Z" transform="rotate(322.5)"/>
+      </g>
+      <!-- Putik emas & isen cecek -->
+      <circle cx="0" cy="0" r="13" fill="#6E3B1E" stroke="#D4A843" stroke-width="2"/>
+      <circle cx="0" cy="0" r="6" fill="#D4A843" stroke="#2F180C" stroke-width="1.2"/>
+      <g fill="#F5ECD8">
+        <circle cx="0" cy="-9" r="1.4"/>
+        <circle cx="8" cy="-4.5" r="1.4"/>
+        <circle cx="8" cy="4.5" r="1.4"/>
+        <circle cx="0" cy="9" r="1.4"/>
+        <circle cx="-8" cy="4.5" r="1.4"/>
+        <circle cx="-8" cy="-4.5" r="1.4"/>
+      </g>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 3. ORNAMEN BUNGA TERATAI SIMETRIS                         -->
+    <!-- ========================================================= -->
+    <g id="teratai">
+      <!-- Lingkaran dasar berukir -->
+      <circle cx="0" cy="0" r="82" fill="#4A2613" stroke="#D4A843" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <!-- Kelopak dasar cokelat sogan (8 buah) -->
+      <g fill="#6E3B1E" stroke="#2F180C" stroke-width="2">
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(45)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(90)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(135)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(180)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(225)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(270)"/>
+        <path d="M0,0 C-18,-24 -26,-56 0,-80 C26,-56 18,-24 0,0 Z" transform="rotate(315)"/>
+      </g>
+      <!-- Kelopak tengah krem berujung runcing (8 buah, selang-seling) -->
+      <g fill="#F5ECD8" stroke="#2F180C" stroke-width="2">
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(22.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(67.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(112.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(157.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(202.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(247.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(292.5)"/>
+        <path d="M0,0 C-15,-20 -22,-46 0,-66 C22,-46 15,-20 0,0 Z" transform="rotate(337.5)"/>
+      </g>
+      <!-- Detail isen garis sawut & cecek pada kelopak teratai -->
+      <g stroke="#8B4D28" stroke-width="1.1" fill="none">
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(22.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(67.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(112.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(157.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(202.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(247.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(292.5)"/>
+        <path d="M0,-22 L0,-56 M-4,-32 L-8,-44 M4,-32 L8,-44" transform="rotate(337.5)"/>
+      </g>
+      <!-- Kelopak inti emas -->
+      <g fill="#D4A843" stroke="#2F180C" stroke-width="1.6">
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(45)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(90)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(135)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(180)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(225)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(270)"/>
+        <path d="M0,0 C-9,-12 -10,-28 0,-36 C10,-28 9,-12 0,0 Z" transform="rotate(315)"/>
+      </g>
+      <!-- Pusat bunga teratai -->
+      <circle cx="0" cy="0" r="14" fill="#2F180C" stroke="#F0CA6E" stroke-width="2"/>
+      <circle cx="0" cy="0" r="6" fill="#F0CA6E"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 4. DAUN MENJALAR & SULUR TANAMAN (UKEL)                   -->
+    <!-- ========================================================= -->
+    <g id="daun-sulur">
+      <!-- Batang sulur utama -->
+      <path d="M-75,75 C-45,35 -20,25 0,0 C20,-25 45,-35 75,-75" fill="none" stroke="#D4A843" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-75,75 C-45,35 -20,25 0,0 C20,-25 45,-35 75,-75" fill="none" stroke="#2F180C" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- Sulur spiral (ukel) -->
+      <path d="M-28,28 C-44,10 -50,-8 -36,-16 C-26,-22 -18,-10 -26,-4" fill="none" stroke="#EAD8B8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M28,-28 C44,-10 50,8 36,16 C26,22 18,10 26,4" fill="none" stroke="#EAD8B8" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Daun kiri -->
+      <path d="M-12,12 C-34,14 -52,32 -54,50 C-36,48 -18,32 -12,12 Z" fill="#8B4D28" stroke="#2F180C" stroke-width="1.8"/>
+      <path d="M-16,16 C-28,26 -38,36 -48,44" fill="none" stroke="#F0CA6E" stroke-width="1.1"/>
+      <!-- Daun kanan -->
+      <path d="M12,-12 C34,-14 52,-32 54,-50 C36,-48 18,-32 12,-12 Z" fill="#8B4D28" stroke="#2F180C" stroke-width="1.8"/>
+      <path d="M16,-16 C28,-26 38,-36 48,-44" fill="none" stroke="#F0CA6E" stroke-width="1.1"/>
+      <!-- Daun kecil aksen krem -->
+      <path d="M-40,40 C-56,34 -68,18 -64,6 C-52,12 -42,26 -40,40 Z" fill="#EAD8B8" stroke="#2F180C" stroke-width="1.5"/>
+      <path d="M40,-40 C56,-34 68,-18 64,-6 C52,-12 42,-26 40,-40 Z" fill="#EAD8B8" stroke="#2F180C" stroke-width="1.5"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 5. RANTING KECIL & TUNAS BUNGA (KUNCUP)                   -->
+    <!-- ========================================================= -->
+    <g id="ranting-tunas">
+      <path d="M-40,0 Q0,-8 40,0" fill="none" stroke="#D4A843" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Kuncup tengah -->
+      <path d="M0,-4 C-10,-18 -10,-34 0,-44 C10,-34 10,-18 0,-4 Z" fill="#F5ECD8" stroke="#2F180C" stroke-width="1.8"/>
+      <path d="M-6,-10 C-14,-14 -16,-24 -8,-28 C-4,-20 -2,-14 -6,-10 Z" fill="#6E3B1E" stroke="#2F180C" stroke-width="1.4"/>
+      <path d="M6,-10 C14,-14 16,-24 8,-28 C4,-20 2,-14 6,-10 Z" fill="#6E3B1E" stroke="#2F180C" stroke-width="1.4"/>
+      <line x1="0" y1="-10" x2="0" y2="-36" stroke="#D4A843" stroke-width="1.2"/>
+      <!-- Kuncup bawah simetris -->
+      <path d="M0,4 C-10,18 -10,34 0,44 C10,34 10,18 0,4 Z" fill="#F5ECD8" stroke="#2F180C" stroke-width="1.8"/>
+      <path d="M-6,10 C-14,14 -16,24 -8,28 C-4,20 -2,14 -6,10 Z" fill="#6E3B1E" stroke="#2F180C" stroke-width="1.4"/>
+      <path d="M6,10 C14,14 16,24 8,28 C4,20 2,14 6,10 Z" fill="#6E3B1E" stroke="#2F180C" stroke-width="1.4"/>
+      <!-- Titik cecek emas -->
+      <circle cx="-22" cy="-3" r="2.2" fill="#F0CA6E"/>
+      <circle cx="22" cy="-3" r="2.2" fill="#F0CA6E"/>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- 6. POLA SEAMLESS REPEAT (PATTERN)                         -->
+    <!-- ========================================================= -->
+    <pattern id="batik-sekar-nusantara" width="400" height="400" patternUnits="userSpaceOnUse" patternTransform="rotate(22) scale(0.85)">
+      <!-- Latar dasar cokelat tua sogan -->
+      <rect width="400" height="400" fill="#2F180C"/>
+      <!-- Garis kisi diagonal halus khas batik Jawa -->
+      <path d="M0,0 L400,400 M400,0 L0,400 M200,0 L400,200 L200,400 L0,200 Z" fill="none" stroke="#4A2613" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+      <!-- Taburan isen-isen cecek -->
+      <use href="#isen-cecek-sekar" x="90" y="55"/>
+      <use href="#isen-cecek-sekar" x="310" y="55"/>
+      <use href="#isen-cecek-sekar" x="90" y="345"/>
+      <use href="#isen-cecek-sekar" x="310" y="345"/>
+      <use href="#isen-cecek-sekar" x="55" y="200"/>
+      <use href="#isen-cecek-sekar" x="345" y="200"/>
+
+      <!-- Sulur & daun penghubung diagonal (4 kuadran) -->
+      <use href="#daun-sulur" x="105" y="105" transform="rotate(90 105 105)"/>
+      <use href="#daun-sulur" x="295" y="105"/>
+      <use href="#daun-sulur" x="105" y="295"/>
+      <use href="#daun-sulur" x="295" y="295" transform="rotate(90 295 295)"/>
+
+      <!-- Motif utama Teratai di pusat tile -->
+      <use href="#teratai" x="200" y="200"/>
+
+      <!-- Ranting & tunas di tepi tile (diulang di kedua sisi agar seamless) -->
+      <use href="#ranting-tunas" x="200" y="0"/>
+      <use href="#ranting-tunas" x="200" y="400"/>
+      <use href="#ranting-tunas" x="0" y="200" transform="rotate(90 0 200)"/>
+      <use href="#ranting-tunas" x="400" y="200" transform="rotate(90 400 200)"/>
+
+      <!-- Bunga Melati di keempat sudut tile agar seamless tanpa sambungan -->
+      <use href="#melati" x="0" y="0"/>
+      <use href="#melati" x="400" y="0"/>
+      <use href="#melati" x="0" y="400"/>
+      <use href="#melati" x="400" y="400"/>
+    </pattern>
+  </defs>
+
+  <!-- Hamparan kain batik seamless -->
+  <rect width="1200" height="900" fill="url(#batik-sekar-nusantara)"/>
+</svg>
