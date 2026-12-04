@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../lib/api';
 import { BatikPattern } from '../components/BatikPattern';
 import { isNusantaraBatikTheme } from '../components/BatikNusantaraSvg';
+import { InstallAppButton } from '../components/InstallAppButton';
 import { Modal } from '../components/Modal';
 
 export function LoginPage({
@@ -305,6 +306,9 @@ export function LoginPage({
                   <span>{loading ? 'Memproses...' : 'Masuk ke SIPANDU'}</span>
                 </button>
               </form>
+              <div className="mt-5 flex justify-center">
+                <InstallAppButton variant="login" />
+              </div>
             </>
           )}
           </div>

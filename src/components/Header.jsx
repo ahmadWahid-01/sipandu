@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InstallAppButton } from './InstallAppButton';
 
 export function Header({ user, onOpenMobile, onQuickSearch }) {
   const [query, setQuery] = useState('');
@@ -57,6 +58,7 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
       </div>
 
       <div className="flex items-center gap-4">
+        <InstallAppButton variant="header" />
         {/* Live Clock (Space Mono font matching Nomor Surat) */}
         <div className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-accent-subtle border border-accent-border">
           <span className="material-symbols-outlined text-[18px] text-accent">schedule</span>
