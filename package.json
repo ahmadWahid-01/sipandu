@@ -4,9 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "deploy": "npm run build && gh-pages -d dist",
     "server": "node server/index.js",
     "client": "vite",
-  "dev": "concurrently \"node server/index.js\" \"vite --host 0.0.0.0\"",
+    "dev": "concurrently \"node server/index.js\" \"vite --host 0.0.0.0\"",
     "build": "vite build",
     "start": "node server/index.js"
   },
@@ -33,6 +34,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
+    "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0"
   }
