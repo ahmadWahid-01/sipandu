@@ -2,6 +2,9 @@
   "name": "sipandu",
   "version": "1.0.0",
   "description": "",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "main": "index.js",
   "scripts": {
     "deploy": "npm run build && gh-pages -d dist",
