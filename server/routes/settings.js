@@ -21,9 +21,11 @@ const upload = multer({
   storage,
   limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
   fileFilter: (req, file, cb) => {
-    const allowed = ['.png', '.jpg', '.jpeg', '.webp'];
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (!allowed.includes(ext)) {
+    const allowedExt = ['.png', '.jpg', '.jpeg', '.webp'];
+    const allowedMime = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = String(file.mimetype || '').toLowerCase();
+    if (!allowedExt.includes(ext) && !allowedMime.includes(mime)) {
       return cb(new Error('Format file harus PNG, JPG, atau WEBP.'));
     }
     cb(null, true);

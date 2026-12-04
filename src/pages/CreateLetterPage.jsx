@@ -4,6 +4,7 @@ import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS, SCAN_FILTER_CSS } from '../
 import { LetterDocument } from '../components/LetterDocument';
 import { BatikPattern } from '../components/BatikPattern';
 import { Modal } from '../components/Modal';
+import { SignaturePadModal } from '../components/SignaturePadModal';
 import { DropdownSelect } from '../components/DropdownSelect';
 import { useA4PreviewScale } from '../hooks/useA4PreviewScale';
 import {
@@ -233,9 +234,6 @@ export function CreateLetterPage({
 
   const previewDateStr = useMemo(() => {
     if (editingLetter?.published_date_str) return editingLetter.published_date_str;
-    if (settings.date_override_enabled === 'true' && settings.date_override_value) {
-      return `${settings.desa_short || 'Ngimbang'}, ${formatTanggalIndonesia(settings.date_override_value)}`;
-    }
     const now = new Date();
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Jakarta',
@@ -387,6 +385,18 @@ export function CreateLetterPage({
 
   const [scanFilter, setScanFilter] = useState('magic');
   const [scanPreviewActive, setScanPreviewActive] = useState(false);
+  const [pengusulPadOpen, setPengusulPadOpen] = useState(false);
+
+  const getTodayFormattedIndonesia = () => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return `${parseInt(map.day, 10)} ${BULAN_ID[parseInt(map.month, 10) - 1]} ${map.year}`;
+  };
 
   const handleDownloadScanPdf = async () => {
     setExporting(true);
@@ -925,17 +935,32 @@ export function CreateLetterPage({
                           ]}
                         />
                       ) : (
-                        <input
-                          id={fId}
-                          type={field.type === 'number' ? 'number' : 'text'}
-                          value={extraData[field.name] || ''}
-                          onChange={(e) => {
-                            setExtraData({ ...extraData, [field.name]: e.target.value });
-                            if (invalidField === fId) setInvalidField('');
-                          }}
-                          placeholder={field.placeholder || ''}
-                          className={inputClass(fId)}
-                        />
+                        <div className="flex items-center gap-2">
+                          <input
+                            id={fId}
+                            type={field.type === 'number' ? 'number' : 'text'}
+                            value={extraData[field.name] || ''}
+                            onChange={(e) => {
+                              setExtraData({ ...extraData, [field.name]: e.target.value });
+                              if (invalidField === fId) setInvalidField('');
+                            }}
+                            placeholder={field.placeholder || ''}
+                            className={inputClass(fId)}
+                          />
+                          {(field.type === 'date' || String(field.name || '').toLowerCase().includes('tanggal')) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setExtraData({ ...extraData, [field.name]: getTodayFormattedIndonesia() });
+                                if (invalidField === fId) setInvalidField('');
+                              }}
+                              className="px-3 py-2 rounded-xl border border-accent-border bg-accent-subtle text-accent hover:bg-accent-soft text-xs font-bold whitespace-nowrap cursor-pointer"
+                              title="Isi otomatis tanggal, bulan, dan tahun sekarang"
+                            >
+                              Sekarang
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   );
@@ -1032,6 +1057,13 @@ export function CreateLetterPage({
                       }}
                     />
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => setPengusulPadOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                  >
+                    Buat TTD
+                  </button>
                   {extraData.ttd_pengusul && (
                     <button
                       type="button"
@@ -1289,6 +1321,15 @@ export function CreateLetterPage({
           </div>
         </div>
       </Modal>
+      <SignaturePadModal
+        open={pengusulPadOpen}
+        onClose={() => setPengusulPadOpen(false)}
+        onSave={(_, dataUrl) => {
+          setExtraData((prev) => ({ ...prev, ttd_pengusul: dataUrl }));
+          setPengusulPadOpen(false);
+        }}
+        title="Buat Tanda Tangan Yang Mengusulkan"
+      />
     </div>
   );
 }

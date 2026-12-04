@@ -47,23 +47,7 @@ function formatTanggalIndonesia(dateInput) {
 }
 
 function getEffectiveLetterDate(db) {
-  const overrideEnabled = db.prepare('SELECT value FROM settings WHERE key = ?').get('date_override_enabled')?.value;
-  const overrideValue = db.prepare('SELECT value FROM settings WHERE key = ?').get('date_override_value')?.value;
   const desaShort = db.prepare('SELECT value FROM settings WHERE key = ?').get('desa_short')?.value || 'Ngimbang';
-
-  if (overrideEnabled === 'true' && overrideValue && /^\d{4}-\d{2}-\d{2}$/.test(overrideValue)) {
-    const [y, m, d] = overrideValue.split('-').map((n) => parseInt(n, 10));
-    return {
-      isoDate: overrideValue,
-      year: y,
-      month: m,
-      day: d,
-      monthRoman: ROMAWI[m - 1],
-      tanggalSurat: `${desaShort}, ${d} ${BULAN_ID[m - 1]} ${y}`,
-      tanggalOnly: `${d} ${BULAN_ID[m - 1]} ${y}`
-    };
-  }
-
   const p = getJakartaParts(new Date());
   return {
     isoDate: p.isoDate,

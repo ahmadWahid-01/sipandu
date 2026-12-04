@@ -690,7 +690,7 @@ ${CITIZEN_TABLE_BLOCK}
   <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Kabupaten/Kota</td><td style="vertical-align:top;">:</td><td>{{kabupaten}}</td></tr>
   <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Kecamatan</td><td style="vertical-align:top;">:</td><td>{{kecamatan}}</td></tr>
   <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Desa/Kelurahan*</td><td style="vertical-align:top;">:</td><td>{{desa}}</td></tr>
-  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Dusun/RT/RW*</td><td style="vertical-align:top;">:</td><td>{{dusun}} ({{rt_rw}})</td></tr>
+  <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Dusun/RT/RW*</td><td style="vertical-align:top;">:</td><td>{{dusun}}</td></tr>
   <tr><td style="padding:2px 0 2px 18px; vertical-align:top;">&bull;&nbsp; Alamat lengkap</td><td style="vertical-align:top;">:</td><td>{{alamat}}</td></tr>
 </table>
 <p>Telah melakukan pembaruan data sosial ekonomi keluarga dalam rangka penyusunan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui laman Cek DTSEN dengan informasi keluarga sebagai berikut:</p>

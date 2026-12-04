@@ -6,6 +6,7 @@ import { BatikPattern } from '../components/BatikPattern';
 import { NUSANTARA_BATIK_THEMES, isNusantaraBatikTheme } from '../components/BatikNusantaraSvg';
 import { KopSurat } from '../components/KopSurat';
 import { SignatureBlock, SIGNATURE_EFFECTS, STAMP_EFFECTS, getSignatureFilterStyle, getStampFilterStyle } from '../components/SignatureBlock';
+import { SignaturePadModal } from '../components/SignaturePadModal';
 import { normalizeUiFontSize } from '../lib/uiPreferences';
 
 const THEME_PRESETS = [
@@ -92,6 +93,7 @@ export function SettingsPage({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [sigPadTarget, setSigPadTarget] = useState(null);
   const [previewTemplates, setPreviewTemplates] = useState([]);
   const [previewTemplateId, setPreviewTemplateId] = useState('');
   const [activeTab, setActiveTab] = useState('identitas');
@@ -307,6 +309,34 @@ export function SettingsPage({
       }
     };
     input.click();
+  };
+
+  const handleSaveDrawnSignature = async (blob) => {
+    const target = sigPadTarget;
+    if (!target || !isAdmin || saving || uploading) return;
+    setSigPadTarget(null);
+    const fd = new FormData();
+    fd.append('file', blob, `${target}.png`);
+    setUploading(true);
+    onDirtyChange?.(true);
+    try {
+      const res = await apiFetch(`/api/settings/upload/${target}`, { method: 'POST', body: fd });
+      const UPLOAD_KEY_MAP = {
+        signature: 'signature_path',
+        signature_sekdes: 'signature_sekdes_path',
+        signature_applicant: 'signature_applicant_path'
+      };
+      const key = UPLOAD_KEY_MAP[target] || 'signature_path';
+      const next = { ...settings, [key]: res.path };
+      setSettings(next);
+      onDirtyChange?.(settingsDiffer(next, savedSettings));
+      setMsg('Tanda tangan baru berhasil dibuat dan disimpan.');
+    } catch (err) {
+      setError(err.message);
+      onDirtyChange?.(settingsDiffer(settings, savedSettings));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleDiscardAndLeave = () => {
@@ -787,12 +817,22 @@ export function SettingsPage({
                     )}
                   </div>
                   {isAdmin && (
-                    <button
-                      onClick={() => handleUpload('signature')}
-                      className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-                    >
-                      Unggah Tanda Tangan
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleUpload('signature')}
+                        className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                      >
+                        Unggah Tanda Tangan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSigPadTarget('signature')}
+                        className="px-4 py-2 rounded-xl border border-accent-border bg-white text-accent hover:bg-accent-soft text-xs font-bold cursor-pointer"
+                      >
+                        Buat TTD
+                      </button>
+                    </div>
                   )}
                   <div>
                     <label className="block text-xs font-bold text-accent mb-1">
@@ -922,13 +962,22 @@ export function SettingsPage({
                       )}
                     </div>
                     {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => handleUpload('signature_sekdes')}
-                        className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-                      >
-                        Unggah TTD Sekdes
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleUpload('signature_sekdes')}
+                          className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                        >
+                          Unggah TTD Sekdes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSigPadTarget('signature_sekdes')}
+                          className="px-4 py-2 rounded-xl border border-accent-border bg-white text-accent hover:bg-accent-soft text-xs font-bold cursor-pointer"
+                        >
+                          Buat TTD
+                        </button>
+                      </div>
                     )}
                   </div>
                   <div className="space-y-3">
@@ -986,6 +1035,13 @@ export function SettingsPage({
                         className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
                       >
                         Unggah TTD Pengusul
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSigPadTarget('signature_applicant')}
+                        className="px-4 py-2 rounded-xl border border-accent-border bg-white text-accent hover:bg-accent-soft text-xs font-bold cursor-pointer"
+                      >
+                        Buat TTD
                       </button>
                       {settings.signature_applicant_path && (
                         <button
@@ -1499,6 +1555,18 @@ export function SettingsPage({
           </button>
         </div>
       </Modal>
+      <SignaturePadModal
+        open={!!sigPadTarget}
+        onClose={() => setSigPadTarget(null)}
+        onSave={handleSaveDrawnSignature}
+        title={
+          sigPadTarget === 'signature_sekdes'
+            ? 'Buat Tanda Tangan Sekretaris Desa'
+            : sigPadTarget === 'signature_applicant'
+              ? 'Buat Tanda Tangan Pengusul'
+              : 'Buat Tanda Tangan Kepala Desa'
+        }
+      />
     </div>
   );
 }
