@@ -7,6 +7,7 @@ import { NUSANTARA_BATIK_THEMES, isNusantaraBatikTheme } from '../components/Bat
 import { KopSurat } from '../components/KopSurat';
 import { SignatureBlock, DualSignatureBlock, SIGNATURE_EFFECTS, STAMP_EFFECTS, getSignatureFilterStyle, getStampFilterStyle } from '../components/SignatureBlock';
 import { SignaturePadModal } from '../components/SignaturePadModal';
+import { SuccessToastPopup } from '../components/SuccessToastPopup';
 import { normalizeUiFontSize } from '../lib/uiPreferences';
 
 const THEME_PRESETS = [
@@ -1698,19 +1699,7 @@ export function SettingsPage({
           </button>
         </div>
       </Modal>
-      <Modal
-        open={Boolean(msg)}
-        onClose={() => setMsg('')}
-        title="Berhasil"
-        maxWidth="max-w-sm"
-      >
-        <div className="text-center space-y-3 py-3">
-          <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-bounce">
-            <span className="material-symbols-outlined text-3xl">check_circle</span>
-          </div>
-          <p className="text-sm font-semibold text-[#302820]">{msg}</p>
-        </div>
-      </Modal>
+      <SuccessToastPopup message={msg} />
       <SignaturePadModal
         open={!!sigPadTarget}
         onClose={() => setSigPadTarget(null)}
