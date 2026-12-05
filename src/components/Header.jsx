@@ -43,7 +43,7 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
           <span className="material-symbols-outlined">menu</span>
         </button>
 
-        <form onSubmit={handleSubmit} className="relative flex-1 max-w-md hidden sm:block">
+        <form onSubmit={handleSubmit} className="relative flex-1 min-w-0 max-w-md hidden sm:block">
           <span className="material-symbols-outlined text-accent-muted text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2">
             search
           </span>

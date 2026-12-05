@@ -56,7 +56,25 @@ async function fetchPopulation() {
 const DEFAULT_LOCAL_REGIONS = [
   { code: '35.23', level: 'regency', name: 'KABUPATEN TUBAN', population: 1272898, dataset: 'BPS Kab. Tuban 2025' },
   { code: '35.23.18', level: 'district', name: 'PALANG', population: 90382, dataset: 'BPS Kec. Palang Dalam Angka' },
-  { code: '35.23.18.2007', level: 'village', name: 'NGIMBANG', population: 4496, dataset: 'BPS / Profil Desa Ngimbang' }
+  { code: '35.23.18.1001', level: 'village', name: 'PANYURAN', population: 7850, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2002', level: 'village', name: 'CENDORO', population: 3420, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2003', level: 'village', name: 'CEPOKOREJO', population: 4180, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2004', level: 'village', name: 'DAWUNG', population: 4120, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2005', level: 'village', name: 'GESIKHARJO', population: 5340, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2006', level: 'village', name: 'GLODOG', population: 3680, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2007', level: 'village', name: 'NGIMBANG', population: 4496, dataset: 'BPS / Profil Desa Ngimbang' },
+  { code: '35.23.18.2008', level: 'village', name: 'KARANGAGUNG', population: 6950, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2009', level: 'village', name: 'KETAMBUL', population: 3890, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2010', level: 'village', name: 'KRADENAN', population: 4510, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2011', level: 'village', name: 'LERAN KULON', population: 5210, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2012', level: 'village', name: 'LERAN WETAN', population: 4980, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2013', level: 'village', name: 'PALANG', population: 6120, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2014', level: 'village', name: 'PLIWETAN', population: 3740, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2015', level: 'village', name: 'PUCANGAN', population: 4230, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2016', level: 'village', name: 'SUMURGUNG', population: 3960, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2017', level: 'village', name: 'TASIKMADU', population: 4680, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2018', level: 'village', name: 'TEGALBANG', population: 3890, dataset: 'BPS Kec. Palang Dalam Angka' },
+  { code: '35.23.18.2019', level: 'village', name: 'WANGUN', population: 5146, dataset: 'BPS Kec. Palang Dalam Angka' }
 ];
 
 function getStoredRegionPopulations() {

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { LetterDocument } from '../components/LetterDocument';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Modal } from '../components/Modal';
 import { DropdownSelect } from '../components/DropdownSelect';
 import { useA4PreviewScale } from '../hooks/useA4PreviewScale';
 import { buildTemplatePreview } from '../lib/templatePreview';
@@ -13,7 +14,7 @@ const VARIABLES = [
   '{{nomor_surat}}', '{{tanggal_surat}}', '{{nama_kepala_desa}}', '{{jabatan_kepala_desa}}'
 ];
 
-export function TemplatesPage({ user, initialTemplateId }) {
+export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
   const [templates, setTemplates] = useState([]);
   const [settings, setSettings] = useState({});
   const [selectedId, setSelectedId] = useState('');
@@ -60,6 +61,20 @@ export function TemplatesPage({ user, initialTemplateId }) {
   useEffect(() => {
     loadAll(initialTemplateId).catch((err) => setError(err.message));
   }, [initialTemplateId]);
+
+  useEffect(() => {
+    const orig = templates.find((t) => String(t.id) === String(selectedId));
+    if (!orig || !form) {
+      onDirtyChange?.(false);
+      return;
+    }
+    const isDirty =
+      form.name !== orig.name ||
+      form.title !== orig.title ||
+      form.body_html !== orig.body_html ||
+      JSON.stringify(form.style_config) !== JSON.stringify(orig.style_config);
+    onDirtyChange?.(isDirty);
+  }, [form, selectedId, templates, onDirtyChange]);
 
   const handleSelect = (id) => {
     setSelectedId(id);
@@ -113,6 +128,7 @@ export function TemplatesPage({ user, initialTemplateId }) {
         })
       });
       setMsg('Template berhasil disimpan.');
+      onDirtyChange?.(false);
       await loadAll(form.id);
     } catch (err) {
       setError(err.message);
@@ -245,7 +261,6 @@ export function TemplatesPage({ user, initialTemplateId }) {
         )}
       </div>
 
-      {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{msg}</div>}
       {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
       <div className="bg-white rounded-2xl p-4 border border-accent-border">
@@ -501,6 +516,21 @@ export function TemplatesPage({ user, initialTemplateId }) {
           </div>
         </div>
       )}
+      <Modal open={Boolean(msg)} onClose={() => setMsg('')} title="Berhasil" maxWidth="max-w-sm">
+        <div className="text-center space-y-4 py-2">
+          <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-bounce">
+            <span className="material-symbols-outlined text-3xl">check_circle</span>
+          </div>
+          <p className="text-sm font-semibold text-[#302820]">{msg}</p>
+          <button
+            type="button"
+            onClick={() => setMsg('')}
+            className="px-6 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
+          >
+            Oke
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

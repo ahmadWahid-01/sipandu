@@ -5,7 +5,7 @@ import { DropdownSelect } from '../components/DropdownSelect';
 import { BatikPattern } from '../components/BatikPattern';
 import { NUSANTARA_BATIK_THEMES, isNusantaraBatikTheme } from '../components/BatikNusantaraSvg';
 import { KopSurat } from '../components/KopSurat';
-import { SignatureBlock, SIGNATURE_EFFECTS, STAMP_EFFECTS, getSignatureFilterStyle, getStampFilterStyle } from '../components/SignatureBlock';
+import { SignatureBlock, DualSignatureBlock, SIGNATURE_EFFECTS, STAMP_EFFECTS, getSignatureFilterStyle, getStampFilterStyle } from '../components/SignatureBlock';
 import { SignaturePadModal } from '../components/SignaturePadModal';
 import { normalizeUiFontSize } from '../lib/uiPreferences';
 
@@ -379,7 +379,6 @@ export function SettingsPage({
         )}
       </div>
 
-      {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{msg}</div>}
       {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
       <div className="flex flex-col lg:flex-row gap-6">
@@ -406,7 +405,7 @@ export function SettingsPage({
         </div>
 
         {/* Tab Content */}
-        <div className="flex-1 bg-white rounded-2xl p-6 border border-accent-border shadow-sm">
+        <div className="flex-1 min-w-0 bg-white rounded-2xl p-6 border border-accent-border shadow-sm">
           {activeTab === 'identitas' && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
               <section className="rounded-2xl border border-accent-border bg-accent-subtle/40 p-5 space-y-4">
@@ -579,10 +578,10 @@ export function SettingsPage({
                 <div>
                   <h3 className="text-base font-bold text-[#302820]">Pratinjau Identitas & Kop</h3>
                   <p className="mt-1 text-xs text-accent-muted">
-                    Perubahan identitas langsung terlihat pada contoh kop surat di bawah.
+                    Perubahan identitas langsung terlihat pada contoh kop surat di bawah. Font:{' '}
+                    <span className="font-semibold">{previewFontFamily}</span>
                   </p>
                 </div>
-                {renderTemplateSelector()}
                 <div
                   className="overflow-x-auto rounded-xl border border-accent-border bg-white p-4"
                   style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
@@ -730,8 +729,12 @@ export function SettingsPage({
               </div>
               </section>
               <section className="rounded-2xl border border-accent-border bg-white p-5 space-y-4">
-                <h3 className="text-base font-bold text-[#302820]">Pratinjau Kop Surat</h3>
-                {renderTemplateSelector()}
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-[#302820]">Pratinjau Kop Surat</h3>
+                  <p className="text-xs text-accent-muted">
+                    Font: <span className="font-semibold">{previewFontFamily}</span>
+                  </p>
+                </div>
                 <div
                   className="overflow-x-auto rounded-xl border border-accent-border bg-white p-4"
                   style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
@@ -1055,8 +1058,84 @@ export function SettingsPage({
                     </div>
                   )}
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-accent-border bg-accent-subtle p-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-accent mb-1">
+                      Ukuran TTD Pengusul: <span className="font-mono-code">{settings.applicant_signature_size || 76} px</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={30}
+                      max={260}
+                      disabled={!isAdmin}
+                      value={settings.applicant_signature_size || 76}
+                      onChange={(e) => updateField('applicant_signature_size', e.target.value)}
+                      className="w-full accent-theme cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-accent mb-1">
+                      Horizontal Pengusul: <span className="font-mono-code">{settings.applicant_signature_offset_x || 0} px</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={-150}
+                      max={150}
+                      disabled={!isAdmin}
+                      value={settings.applicant_signature_offset_x || 0}
+                      onChange={(e) => updateField('applicant_signature_offset_x', e.target.value)}
+                      className="w-full accent-theme cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-accent mb-1">
+                      Vertikal Pengusul: <span className="font-mono-code">{settings.applicant_signature_offset_y || 0} px</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={-100}
+                      max={100}
+                      disabled={!isAdmin}
+                      value={settings.applicant_signature_offset_y || 0}
+                      onChange={(e) => updateField('applicant_signature_offset_y', e.target.value)}
+                      className="w-full accent-theme cursor-pointer"
+                    />
+                  </div>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-accent-border bg-accent-subtle p-4">
+                <div>
+                  <label className="block text-xs font-bold text-accent mb-1">
+                    Posisi horizontal TTD pejabat:{' '}
+                    <span className="font-mono-code">{settings.signature_offset_x || 0} px</span>
+                  </label>
+                  <input
+                    type="range"
+                    min={-150}
+                    max={150}
+                    step={1}
+                    disabled={!isAdmin}
+                    value={settings.signature_offset_x || 0}
+                    onChange={(e) => updateField('signature_offset_x', e.target.value)}
+                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-accent mb-1">
+                    Posisi vertikal TTD pejabat:{' '}
+                    <span className="font-mono-code">{settings.signature_offset_y || 0} px</span>
+                  </label>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    step={1}
+                    disabled={!isAdmin}
+                    value={settings.signature_offset_y || 0}
+                    onChange={(e) => updateField('signature_offset_y', e.target.value)}
+                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
+                  />
+                </div>
                 <div>
                   <label className="block text-xs font-bold text-accent mb-1">
                     Jarak horizontal stempel dari TTD:{' '}
@@ -1105,18 +1184,28 @@ export function SettingsPage({
                   </p>
                 </div>
                 {renderTemplateSelector()}
-                <div className="flex min-h-[260px] items-center overflow-hidden rounded-xl border border-accent-border bg-white p-5">
+                <div className="flex min-h-[280px] items-center overflow-x-auto rounded-xl border border-accent-border bg-white px-5 py-7">
                   <div
                     className="w-full"
                     style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
                   >
-                    <SignatureBlock
-                      settings={settings}
-                      dateStr={`${settings.desa_short || 'Ngimbang'}, ${formatTanggalIndonesia(effectiveLetterDate)}`}
-                      signatureMode="digital"
-                      alignment={previewTemplate?.style_config?.signatureAlign || 'right'}
-                      className=""
-                    />
+                    {previewTemplate?.code === 'DTSEN' || previewTemplate?.style_config?.dualSignature ? (
+                      <DualSignatureBlock
+                        settings={settings}
+                        dateStr={`${settings.desa_short || 'Ngimbang'}, ${formatTanggalIndonesia(effectiveLetterDate)}`}
+                        signatureMode="digital"
+                        applicantName="Pemohon / Pengusul"
+                        className=""
+                      />
+                    ) : (
+                      <SignatureBlock
+                        settings={settings}
+                        dateStr={`${settings.desa_short || 'Ngimbang'}, ${formatTanggalIndonesia(effectiveLetterDate)}`}
+                        signatureMode="digital"
+                        alignment={previewTemplate?.style_config?.signatureAlign || 'right'}
+                        className=""
+                      />
+                    )}
                   </div>
                 </div>
               </section>
@@ -1552,6 +1641,26 @@ export function SettingsPage({
             className="px-4 py-2 rounded-xl bg-accent text-white text-sm font-bold hover:bg-accent-hover disabled:opacity-50"
           >
             {saving ? 'Menyimpan...' : 'Ya, simpan & lanjut'}
+          </button>
+        </div>
+      </Modal>
+      <Modal
+        open={Boolean(msg)}
+        onClose={() => setMsg('')}
+        title="Berhasil"
+        maxWidth="max-w-sm"
+      >
+        <div className="text-center space-y-4 py-2">
+          <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-bounce">
+            <span className="material-symbols-outlined text-3xl">check_circle</span>
+          </div>
+          <p className="text-sm font-semibold text-[#302820]">{msg}</p>
+          <button
+            type="button"
+            onClick={() => setMsg('')}
+            className="px-6 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
+          >
+            Oke
           </button>
         </div>
       </Modal>

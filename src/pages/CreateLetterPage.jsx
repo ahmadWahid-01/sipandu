@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { apiFetch, formatTanggalIndonesia, BULAN_ID } from '../lib/api';
 import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS, SCAN_FILTER_CSS } from '../lib/pdf';
+import { downloadAsWordDoc } from '../lib/wordExport';
 import { LetterDocument } from '../components/LetterDocument';
 import { BatikPattern } from '../components/BatikPattern';
 import { Modal } from '../components/Modal';
@@ -132,7 +133,8 @@ export function CreateLetterPage({
   preselectedTemplateId,
   onDoneEdit,
   onNavigate,
-  batikPattern = 'kawung'
+  batikPattern = 'kawung',
+  onDirtyChange
 }) {
   const [templates, setTemplates] = useState([]);
   const [settings, setSettings] = useState({});
@@ -369,6 +371,11 @@ export function CreateLetterPage({
     }
   };
 
+  useEffect(() => {
+    const hasInput = Boolean(citizen.nik || citizen.nama || Object.values(extraData).some((v) => String(v || '').trim() !== ''));
+    onDirtyChange?.(hasInput && !successPopup);
+  }, [citizen.nik, citizen.nama, extraData, successPopup, onDirtyChange]);
+
   const handleDownloadPdf = async () => {
     setExporting(true);
     setError('');
@@ -421,6 +428,20 @@ export function CreateLetterPage({
       await downloadA4Png(docRef.current, `${code}-${safeName}.png`);
     } catch (err) {
       setError('Gagal mengunduh PNG: ' + err.message);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDownloadWord = async () => {
+    setExporting(true);
+    setError('');
+    try {
+      const safeName = (citizen.nama || 'Pemohon').replace(/[^a-zA-Z0-9]/g, '_');
+      const code = activeTemplate?.code || 'SURAT';
+      await downloadAsWordDoc(docRef.current, `${code}-${safeName}.doc`);
+    } catch (err) {
+      setError('Gagal mengekspor ke Word: ' + err.message);
     } finally {
       setExporting(false);
     }
@@ -1290,6 +1311,15 @@ export function CreateLetterPage({
               >
                 <span className="material-symbols-outlined text-[16px]">image</span>
                 <span>Download PNG</span>
+              </button>
+              <button
+                disabled={exporting}
+                onClick={handleDownloadWord}
+                className="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                title="Unduh file Word (.doc) untuk diedit manual"
+              >
+                <span className="material-symbols-outlined text-[16px]">description</span>
+                <span>Edit Word</span>
               </button>
               <button
                 onClick={() => window.print()}

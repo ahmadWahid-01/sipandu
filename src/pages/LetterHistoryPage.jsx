@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch, BULAN_ID } from '../lib/api';
 import { downloadA4Pdf, downloadA4Png, SCAN_FILTERS, SCAN_FILTER_CSS } from '../lib/pdf';
+import { downloadAsWordDoc } from '../lib/wordExport';
 import { LetterDocument } from '../components/LetterDocument';
 import { Modal } from '../components/Modal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -141,6 +142,17 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
     const l = detailModal.letter;
     const safeName = (l.applicant_name || 'Surat').replace(/[^a-zA-Z0-9]/g, '_');
     await downloadA4Png(docRef.current, `${l.letter_number || 'DRAFT'}-${safeName}.png`);
+  };
+
+  const handleDownloadWord = async () => {
+    if (!detailModal?.letter) return;
+    const l = detailModal.letter;
+    const safeName = (l.applicant_name || 'Surat').replace(/[^a-zA-Z0-9]/g, '_');
+    try {
+      await downloadAsWordDoc(docRef.current, `${l.letter_number || 'DRAFT'}-${safeName}.doc`);
+    } catch (err) {
+      setError('Gagal mengekspor ke Word: ' + err.message);
+    }
   };
 
   return (
@@ -428,6 +440,13 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                 >
                   <span className="material-symbols-outlined text-[16px]">image</span>
                   <span>Download PNG</span>
+                </button>
+                <button
+                  onClick={handleDownloadWord}
+                  className="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">description</span>
+                  <span>Edit Word</span>
                 </button>
                 <button
                   onClick={() => window.print()}

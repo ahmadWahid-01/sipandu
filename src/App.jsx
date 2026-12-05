@@ -175,10 +175,12 @@ export default function App() {
   const [uiSettings, setUiSettings] = useState(initialUiSettings);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsExitPending, setSettingsExitPending] = useState(false);
+  const [pageExitPending, setPageExitPending] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const settingsDirtyRef = useRef(false);
+  const pageDirtyRef = useRef(false);
   const pendingSettingsActionRef = useRef(null);
 
   // Page-specific state
@@ -299,6 +301,12 @@ export default function App() {
       setSettingsExitPending(true);
       return;
     }
+    if ((activePage === 'buat-surat' || activePage === 'template-surat') && pageDirtyRef.current) {
+      pendingSettingsActionRef.current = action;
+      setPageExitPending(true);
+      return;
+    }
+    pageDirtyRef.current = false;
     action();
   }, [activePage]);
 
@@ -306,17 +314,24 @@ export default function App() {
     const action = pendingSettingsActionRef.current;
     pendingSettingsActionRef.current = null;
     setSettingsExitPending(false);
+    setPageExitPending(false);
     settingsDirtyRef.current = false;
+    pageDirtyRef.current = false;
     action?.();
   }, []);
 
   const cancelSettingsExit = useCallback(() => {
     pendingSettingsActionRef.current = null;
     setSettingsExitPending(false);
+    setPageExitPending(false);
   }, []);
 
   const setSettingsDirty = useCallback((dirty) => {
     settingsDirtyRef.current = dirty;
+  }, []);
+
+  const setPageDirty = useCallback((dirty) => {
+    pageDirtyRef.current = dirty;
   }, []);
 
   const navigate = useCallback(
@@ -467,6 +482,7 @@ export default function App() {
             onDoneEdit={() => setEditLetterId(null)}
             onNavigate={navigate}
             batikPattern={uiSettings.ui_batik_pattern}
+            onDirtyChange={setPageDirty}
           />
         );
       case 'riwayat-surat':
@@ -485,7 +501,7 @@ export default function App() {
           />
         );
       case 'template-surat':
-        return <TemplatesPage user={user} initialTemplateId={initialTemplateId} />;
+        return <TemplatesPage user={user} initialTemplateId={initialTemplateId} onDirtyChange={setPageDirty} />;
       case 'nomor-surat':
         return <LetterNumbersPage user={user} />;
       case 'peta-wilayah':
@@ -560,6 +576,16 @@ export default function App() {
         variant="danger"
         loading={logoutBusy}
         error={logoutError}
+      />
+      <ConfirmDialog
+        open={pageExitPending}
+        onClose={cancelSettingsExit}
+        onConfirm={completeSettingsExit}
+        title="Perubahan Belum Disimpan"
+        description="Anda memiliki isian atau perubahan yang belum disimpan. Yakin ingin meninggalkan halaman ini?"
+        confirmLabel="Ya, Tinggalkan"
+        cancelLabel="Batal (Tetap di Halaman)"
+        variant="warning"
       />
     </div>
   );
