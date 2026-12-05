@@ -1262,16 +1262,16 @@ export function CreateLetterPage({
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="export-actions-bar">
               <button
                 disabled={exporting}
                 onClick={handleDownloadPdf}
-                className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
-                <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-                <span>{exporting ? 'Memproses...' : 'Download PDF (A4)'}</span>
+                <span className="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+                <span>{exporting ? 'Proses...' : 'PDF (A4)'}</span>
               </button>
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-accent-border bg-accent-subtle px-2 py-1">
+              <div className="inline-flex items-center gap-1 rounded-xl border border-accent-border bg-accent-subtle px-1.5 py-0.5 shrink-0">
                 <DropdownSelect
                   size="compact"
                   value={scanFilter}
@@ -1281,52 +1281,52 @@ export function CreateLetterPage({
                   }}
                   ariaLabel="Filter hasil scan"
                   options={SCAN_FILTERS}
-                  className="w-44"
+                  className="w-36"
                 />
                 <button
                   type="button"
                   onClick={() => setScanPreviewActive((v) => !v)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
                     scanPreviewActive
                       ? 'bg-amber-600 text-white'
                       : 'bg-white text-accent border border-accent-border hover:bg-accent-soft'
                   }`}
                   title="Lihat pratinjau efek scan pada dokumen"
                 >
-                  {scanPreviewActive ? 'Efek Scan: ON' : 'Preview Scan'}
+                  {scanPreviewActive ? 'Scan: ON' : 'Preview'}
                 </button>
                 <button
                   disabled={exporting}
                   onClick={handleDownloadScanPdf}
-                  className="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
-                  <span className="material-symbols-outlined text-[16px]">document_scanner</span>
-                  <span>{exporting ? 'Memproses...' : 'PDF Scan'}</span>
+                  <span className="material-symbols-outlined text-[15px]">document_scanner</span>
+                  <span>{exporting ? 'Proses...' : 'Scan'}</span>
                 </button>
               </div>
               <button
                 disabled={exporting}
                 onClick={handleDownloadPng}
-                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
-                <span className="material-symbols-outlined text-[16px]">image</span>
-                <span>Download PNG</span>
+                <span className="material-symbols-outlined text-[15px]">image</span>
+                <span>PNG</span>
               </button>
               <button
                 disabled={exporting}
                 onClick={handleDownloadWord}
-                className="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-                title="Unduh file Word (.doc) untuk diedit manual"
+                className="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
+                title="Unduh dan buka di Microsoft Word untuk diedit manual"
               >
-                <span className="material-symbols-outlined text-[16px]">description</span>
+                <span className="material-symbols-outlined text-[15px]">description</span>
                 <span>Edit Word</span>
               </button>
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-accent-soft border border-accent-border text-accent hover:bg-accent-soft-strong text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-accent-soft border border-accent-border text-accent hover:bg-accent-soft-strong text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">print</span>
-                <span>Cetak Langsung</span>
+                <span className="material-symbols-outlined text-[15px]">print</span>
+                <span>Cetak</span>
               </button>
             </div>
           </div>

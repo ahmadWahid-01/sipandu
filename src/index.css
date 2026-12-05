@@ -300,3 +300,15 @@ body.density-comfortable table th {
   background-size: 200% 100%;
   animation: sipandu-shimmer 1.6s ease-in-out infinite;
 }
+
+.export-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+html[style*="20px"] .export-actions-bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}

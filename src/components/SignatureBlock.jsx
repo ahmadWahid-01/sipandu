@@ -58,7 +58,11 @@ export function resolveActiveSigner(settings = {}) {
       displayName: sekdesName,
       nip: settings.sekdes_nip || '',
       signaturePath: settings.signature_sekdes_path || settings.signature_path || '',
-      stampPath: settings.stamp_sekdes_path || settings.stamp_path || ''
+      stampPath: settings.stamp_sekdes_path || settings.stamp_path || '',
+      sigOffsetX: clamp(Number(settings.sekdes_signature_offset_x || 0), -150, 150),
+      sigOffsetY: clamp(Number(settings.sekdes_signature_offset_y || 0), -100, 100),
+      stampOffsetX: clamp(Number(settings.sekdes_stamp_offset_x ?? settings.signature_stamp_horizontal_offset ?? -45), -150, 150),
+      stampOffsetY: clamp(Number(settings.sekdes_stamp_offset_y ?? settings.signature_stamp_vertical_offset ?? 0), -100, 100)
     };
   }
   const signerName = (settings.kades_name || 'YAYIK ACHMAD WIJAYA').trim();
@@ -69,7 +73,11 @@ export function resolveActiveSigner(settings = {}) {
     displayName: signerDegree ? `${signerName}, ${signerDegree}` : signerName,
     nip: settings.kades_nip || '',
     signaturePath: settings.signature_path || '',
-    stampPath: settings.stamp_path || ''
+    stampPath: settings.stamp_path || '',
+    sigOffsetX: clamp(Number(settings.signature_offset_x || 0), -150, 150),
+    sigOffsetY: clamp(Number(settings.signature_offset_y || 0), -100, 100),
+    stampOffsetX: clamp(Number(settings.signature_stamp_horizontal_offset ?? -45), -150, 150),
+    stampOffsetY: clamp(Number(settings.signature_stamp_vertical_offset || 0), -100, 100)
   };
 }
 
@@ -83,12 +91,12 @@ export function DualSignatureBlock({
 }) {
   const signer = resolveActiveSigner(settings);
   const signatureSize = clamp(Number(settings.signature_size || 76), 35, 300);
-  const sigOffsetX = clamp(Number(settings.signature_offset_x || 0), -150, 150);
-  const sigOffsetY = clamp(Number(settings.signature_offset_y || 0), -100, 100);
+  const sigOffsetX = signer.sigOffsetX;
+  const sigOffsetY = signer.sigOffsetY;
 
   const stampSize = clamp(Number(settings.stamp_size || 84), 45, 300);
-  const stampOffsetX = clamp(Number(settings.signature_stamp_horizontal_offset ?? -40), -150, 150);
-  const stampOffsetY = clamp(Number(settings.signature_stamp_vertical_offset || 0), -100, 100);
+  const stampOffsetX = signer.stampOffsetX;
+  const stampOffsetY = signer.stampOffsetY;
 
   const appSigSize = clamp(Number(settings.applicant_signature_size || 76), 30, 260);
   const appSigOffsetX = clamp(Number(settings.applicant_signature_offset_x || 0), -150, 150);
@@ -186,21 +194,13 @@ export function SignatureBlock({
 }) {
   const signer = resolveActiveSigner(settings);
   const signatureSize = clamp(Number(settings.signature_size || 76), 35, 300);
-  const sigOffsetX = clamp(Number(settings.signature_offset_x || 0), -150, 150);
-  const sigOffsetY = clamp(Number(settings.signature_offset_y || 0), -100, 100);
+  const sigOffsetX = signer.sigOffsetX;
+  const sigOffsetY = signer.sigOffsetY;
 
   const stampSize = clamp(Number(settings.stamp_size || 84), 45, 300);
   const configuredAreaHeight = clamp(Number(settings.signature_area_height || 90), 40, 180);
-  const stampHorizontalOffset = clamp(
-    Number(settings.signature_stamp_horizontal_offset ?? -45),
-    -150,
-    150
-  );
-  const stampVerticalOffset = clamp(
-    Number(settings.signature_stamp_vertical_offset || 0),
-    -100,
-    100
-  );
+  const stampHorizontalOffset = signer.stampOffsetX;
+  const stampVerticalOffset = signer.stampOffsetY;
   const signatureAreaHeight = configuredAreaHeight;
   const signatureMaxWidth = Math.round(signatureSize * 2.2);
   const blockMinWidth = Math.max(260, Number(settings.signature_block_width) || 260);

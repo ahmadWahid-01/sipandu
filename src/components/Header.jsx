@@ -4,10 +4,26 @@ import { InstallAppButton } from './InstallAppButton';
 export function Header({ user, onOpenMobile, onQuickSearch }) {
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => new Date());
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let lastY = window.scrollY || 0;
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      if (y > 40 && y > lastY + 4) {
+        setHidden(true);
+      } else if (y < lastY - 4 || y <= 20) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const handleSubmit = (e) => {
@@ -34,7 +50,11 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
   }).format(now);
 
   return (
-    <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-accent-border px-4 lg:px-7 py-3 flex items-center justify-between gap-4 no-print">
+    <header
+      className={`sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-accent-border px-4 lg:px-7 py-3 flex items-center justify-between gap-4 no-print transition-all duration-300 ease-in-out ${
+        hidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+      }`}
+    >
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
           onClick={onOpenMobile}

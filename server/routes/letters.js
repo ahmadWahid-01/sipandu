@@ -1,4 +1,8 @@
 const express = require('express');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFile } = require('node:child_process');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { logActivity } = require('../utils/audit');
@@ -688,6 +692,24 @@ router.delete('/:id', requireAuth, (req, res) => {
   });
 
   res.json({ ok: true });
+});
+
+router.post('/open-word', requireAuth, (req, res) => {
+  const { filename, html } = req.body || {};
+  if (!html || typeof html !== 'string') {
+    return res.status(400).json({ error: 'Konten dokumen Word tidak valid.' });
+  }
+  const safeBase = String(filename || 'Surat-SIPANDU')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/\.doc$/i, '');
+  const targetPath = path.join(os.tmpdir(), `${safeBase}-${Date.now()}.doc`);
+  fs.writeFileSync(targetPath, `\ufeff${html}`, 'utf8');
+
+  if (process.platform === 'win32') {
+    execFile('cmd.exe', ['/c', 'start', '', targetPath], { windowsHide: true }, () => {});
+    return res.json({ ok: true, opened: true });
+  }
+  return res.json({ ok: true, opened: false });
 });
 
 module.exports = router;

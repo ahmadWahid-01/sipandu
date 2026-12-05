@@ -76,10 +76,22 @@ export async function downloadAsWordDoc(element, filename = 'Surat-Desa-Ngimbang
   const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
+  const finalName = filename.endsWith('.doc') ? filename : `${filename}.doc`;
   a.href = url;
-  a.download = filename.endsWith('.doc') ? filename : `${filename}.doc`;
+  a.download = finalName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+
+  try {
+    await fetch('/api/letters/open-word', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ filename: finalName, html: wordHtml })
+    });
+  } catch {
+    // Fallback is already downloaded in browser
+  }
 }

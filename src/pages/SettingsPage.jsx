@@ -863,6 +863,36 @@ export function SettingsPage({
                       options={SIGNATURE_EFFECTS}
                     />
                   </div>
+                  <div className="grid grid-cols-2 gap-2.5 max-w-xs">
+                    <div>
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Horizontal: <span className="font-mono-code">{settings.signature_offset_x || 0}px</span>
+                      </label>
+                      <input
+                        type="range"
+                        min={-150}
+                        max={150}
+                        disabled={!isAdmin}
+                        value={settings.signature_offset_x || 0}
+                        onChange={(e) => updateField('signature_offset_x', e.target.value)}
+                        className="w-full accent-theme cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Vertikal: <span className="font-mono-code">{settings.signature_offset_y || 0}px</span>
+                      </label>
+                      <input
+                        type="range"
+                        min={-100}
+                        max={100}
+                        disabled={!isAdmin}
+                        value={settings.signature_offset_y || 0}
+                        onChange={(e) => updateField('signature_offset_y', e.target.value)}
+                        className="w-full accent-theme cursor-pointer"
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-3">
                   <h3 className="font-bold text-sm text-[#302820]">Stempel Desa</h3>
@@ -915,6 +945,36 @@ export function SettingsPage({
                       ariaLabel="Efek stempel"
                       options={STAMP_EFFECTS}
                     />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 max-w-xs">
+                    <div>
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Horizontal: <span className="font-mono-code">{settings.signature_stamp_horizontal_offset ?? -45}px</span>
+                      </label>
+                      <input
+                        type="range"
+                        min={-150}
+                        max={150}
+                        disabled={!isAdmin}
+                        value={settings.signature_stamp_horizontal_offset ?? -45}
+                        onChange={(e) => updateField('signature_stamp_horizontal_offset', e.target.value)}
+                        className="w-full accent-theme cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Vertikal: <span className="font-mono-code">{settings.signature_stamp_vertical_offset || 0}px</span>
+                      </label>
+                      <input
+                        type="range"
+                        min={-100}
+                        max={100}
+                        disabled={!isAdmin}
+                        value={settings.signature_stamp_vertical_offset || 0}
+                        onChange={(e) => updateField('signature_stamp_vertical_offset', e.target.value)}
+                        className="w-full accent-theme cursor-pointer"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -982,6 +1042,36 @@ export function SettingsPage({
                         </button>
                       </div>
                     )}
+                    <div className="grid grid-cols-2 gap-2.5 max-w-xs">
+                      <div>
+                        <label className="block text-[11px] font-bold text-accent mb-1">
+                          Horizontal TTD: <span className="font-mono-code">{settings.sekdes_signature_offset_x || 0}px</span>
+                        </label>
+                        <input
+                          type="range"
+                          min={-150}
+                          max={150}
+                          disabled={!isAdmin}
+                          value={settings.sekdes_signature_offset_x || 0}
+                          onChange={(e) => updateField('sekdes_signature_offset_x', e.target.value)}
+                          className="w-full accent-theme cursor-pointer"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-accent mb-1">
+                          Vertikal TTD: <span className="font-mono-code">{settings.sekdes_signature_offset_y || 0}px</span>
+                        </label>
+                        <input
+                          type="range"
+                          min={-100}
+                          max={100}
+                          disabled={!isAdmin}
+                          value={settings.sekdes_signature_offset_y || 0}
+                          onChange={(e) => updateField('sekdes_signature_offset_y', e.target.value)}
+                          className="w-full accent-theme cursor-pointer"
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div className="space-y-3">
                     <div className="w-28 h-28 rounded-xl border-2 border-dashed border-accent-border bg-accent-subtle flex items-center justify-center overflow-hidden p-2">
@@ -1005,6 +1095,36 @@ export function SettingsPage({
                         Unggah Stempel Khusus Sekdes
                       </button>
                     )}
+                    <div className="grid grid-cols-2 gap-2.5 max-w-xs">
+                      <div>
+                        <label className="block text-[11px] font-bold text-accent mb-1">
+                          Horizontal Stempel: <span className="font-mono-code">{settings.sekdes_stamp_offset_x ?? -45}px</span>
+                        </label>
+                        <input
+                          type="range"
+                          min={-150}
+                          max={150}
+                          disabled={!isAdmin}
+                          value={settings.sekdes_stamp_offset_x ?? -45}
+                          onChange={(e) => updateField('sekdes_stamp_offset_x', e.target.value)}
+                          className="w-full accent-theme cursor-pointer"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-accent mb-1">
+                          Vertikal Stempel: <span className="font-mono-code">{settings.sekdes_stamp_offset_y || 0}px</span>
+                        </label>
+                        <input
+                          type="range"
+                          min={-100}
+                          max={100}
+                          disabled={!isAdmin}
+                          value={settings.sekdes_stamp_offset_y || 0}
+                          onChange={(e) => updateField('sekdes_stamp_offset_y', e.target.value)}
+                          className="w-full accent-theme cursor-pointer"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1101,78 +1221,6 @@ export function SettingsPage({
                       className="w-full accent-theme cursor-pointer"
                     />
                   </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-accent-border bg-accent-subtle p-4">
-                <div>
-                  <label className="block text-xs font-bold text-accent mb-1">
-                    Posisi horizontal TTD pejabat:{' '}
-                    <span className="font-mono-code">{settings.signature_offset_x || 0} px</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={-150}
-                    max={150}
-                    step={1}
-                    disabled={!isAdmin}
-                    value={settings.signature_offset_x || 0}
-                    onChange={(e) => updateField('signature_offset_x', e.target.value)}
-                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-accent mb-1">
-                    Posisi vertikal TTD pejabat:{' '}
-                    <span className="font-mono-code">{settings.signature_offset_y || 0} px</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={-100}
-                    max={100}
-                    step={1}
-                    disabled={!isAdmin}
-                    value={settings.signature_offset_y || 0}
-                    onChange={(e) => updateField('signature_offset_y', e.target.value)}
-                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-accent mb-1">
-                    Jarak horizontal stempel dari TTD:{' '}
-                    <span className="font-mono-code">
-                      {settings.signature_stamp_horizontal_offset ?? -60} px
-                    </span>
-                  </label>
-                  <input
-                    type="range"
-                    min={-150}
-                    max={150}
-                    step={1}
-                    disabled={!isAdmin}
-                    value={settings.signature_stamp_horizontal_offset ?? -60}
-                    onChange={(e) => updateField('signature_stamp_horizontal_offset', e.target.value)}
-                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
-                  />
-                  <p className="text-[11px] text-accent-muted">Negatif ke kiri, positif ke kanan.</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-accent mb-1">
-                    Jarak vertikal stempel dari TTD:{' '}
-                    <span className="font-mono-code">
-                      {settings.signature_stamp_vertical_offset || 0} px
-                    </span>
-                  </label>
-                  <input
-                    type="range"
-                    min={-100}
-                    max={100}
-                    step={1}
-                    disabled={!isAdmin}
-                    value={settings.signature_stamp_vertical_offset || 0}
-                    onChange={(e) => updateField('signature_stamp_vertical_offset', e.target.value)}
-                    className="w-full accent-theme cursor-pointer disabled:cursor-not-allowed"
-                  />
-                  <p className="text-[11px] text-accent-muted">Negatif ke atas, positif ke bawah.</p>
                 </div>
               </div>
               </section>
