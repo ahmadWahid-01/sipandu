@@ -60,7 +60,7 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
 
   useEffect(() => {
     if (!msg) return undefined;
-    const timer = window.setTimeout(() => setMsg(''), 2500);
+    const timer = window.setTimeout(() => setMsg(''), 1000);
     return () => window.clearTimeout(timer);
   }, [msg]);
 
