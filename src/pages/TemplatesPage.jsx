@@ -59,6 +59,12 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
   };
 
   useEffect(() => {
+    if (!msg) return undefined;
+    const timer = window.setTimeout(() => setMsg(''), 2500);
+    return () => window.clearTimeout(timer);
+  }, [msg]);
+
+  useEffect(() => {
     loadAll(initialTemplateId).catch((err) => setError(err.message));
   }, [initialTemplateId]);
 
@@ -517,18 +523,11 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
         </div>
       )}
       <Modal open={Boolean(msg)} onClose={() => setMsg('')} title="Berhasil" maxWidth="max-w-sm">
-        <div className="text-center space-y-4 py-2">
+        <div className="text-center space-y-3 py-3">
           <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center animate-bounce">
             <span className="material-symbols-outlined text-3xl">check_circle</span>
           </div>
           <p className="text-sm font-semibold text-[#302820]">{msg}</p>
-          <button
-            type="button"
-            onClick={() => setMsg('')}
-            className="px-6 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
-          >
-            Oke
-          </button>
         </div>
       </Modal>
     </div>

@@ -78,6 +78,8 @@ export function MapPage() {
   const [populationError, setPopulationError] = useState('');
   const [populationRetry, setPopulationRetry] = useState(0);
   const [syncingBps, setSyncingBps] = useState(false);
+  const [rollingPop, setRollingPop] = useState(null);
+  const [syncNotice, setSyncNotice] = useState('');
   const mapElementRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -311,10 +313,53 @@ export function MapPage() {
   const handleSyncBps = async () => {
     setSyncingBps(true);
     setPopulationError('');
+    setSyncNotice('');
+    const prevPop = Number.isSafeInteger(selectedPopulation) ? selectedPopulation : 100000;
+    const minRand = Math.max(10, Math.floor(prevPop * 0.72));
+    const maxRand = Math.max(100, Math.floor(prevPop * 1.28));
+    const rollTimer = window.setInterval(() => {
+      setRollingPop(Math.floor(minRand + Math.random() * (maxRand - minRand)));
+    }, 55);
+
     try {
       const data = await apiFetch('/api/population/sync', { method: 'POST' });
+      await new Promise((r) => window.setTimeout(r, 700));
+      window.clearInterval(rollTimer);
       setPopulationData(data);
+
+      let nextPop = data?.nationalPopulation;
+      if (selectedRegion) {
+        const list = data?.regions || [
+          ...(data?.regencies || []),
+          ...(data?.districts || []),
+          ...(data?.villages || [])
+        ];
+        const code = String(selectedRegion.code || '').trim();
+        const match = list.find((item) => item.code === code);
+        if (match) {
+          nextPop = match.population;
+        } else if (selectedRegion.level === 'province') {
+          const provCode = code.split('.')[0].padStart(2, '0');
+          nextPop = (data?.provinces || []).find((p) => p.code === provCode)?.population ?? null;
+        }
+      }
+
+      if (Number.isSafeInteger(nextPop) && nextPop !== prevPop) {
+        const steps = 8;
+        for (let i = 1; i <= steps; i++) {
+          setRollingPop(Math.round(prevPop + ((nextPop - prevPop) * i) / steps));
+          await new Promise((r) => window.setTimeout(r, 35));
+        }
+        setRollingPop(null);
+        setSyncNotice(`Data BPS diperbarui (${formatPopulation(nextPop)} jiwa).`);
+      } else {
+        setRollingPop(null);
+        setSyncNotice('Data BPS sudah terbaru (tidak ada perubahan).');
+      }
+      window.setTimeout(() => setSyncNotice(''), 3500);
     } catch {
+      window.clearInterval(rollTimer);
+      setRollingPop(null);
       setPopulationRetry((attempt) => attempt + 1);
     } finally {
       setSyncingBps(false);
@@ -453,9 +498,9 @@ export function MapPage() {
                       Coba lagi
                     </button>
                   </div>
-                ) : Number.isSafeInteger(selectedPopulation) ? (
-                  <div className="mt-1 text-xl font-extrabold text-accent-dark">
-                    {formatPopulation(selectedPopulation)} jiwa
+                ) : Number.isSafeInteger(rollingPop ?? selectedPopulation) ? (
+                  <div className={`mt-1 text-xl font-extrabold text-accent-dark transition-all ${rollingPop !== null ? 'opacity-80 scale-[1.02]' : ''}`}>
+                    {formatPopulation(rollingPop ?? selectedPopulation)} jiwa
                   </div>
                 ) : (
                   <div className="mt-1 text-sm font-semibold text-accent-dark">
@@ -482,7 +527,7 @@ export function MapPage() {
                     Lihat sumber
                   </a>
                 </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={syncingBps}
@@ -491,6 +536,9 @@ export function MapPage() {
                   >
                     {syncingBps ? 'Menyinkronkan...' : 'Perbarui dari BPS'}
                   </button>
+                  {syncNotice && (
+                    <span className="text-[11px] font-semibold text-emerald-700">{syncNotice}</span>
+                  )}
                 </div>
               </div>
               {!selectedRegion && (
