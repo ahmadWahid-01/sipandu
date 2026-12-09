@@ -303,6 +303,8 @@ function seedDefaultSettings() {
   db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('menu_status_json', '{}');
   db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('footer_extra_logos_json', '[]');
   db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('app_logo_path', '');
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('app_logos_json', '[]');
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('session_duration_days', '7');
 
   const loginBatikMigrationKey = 'ui_login_batik_migration_v2';
   const loginBatikMigration = db.prepare('SELECT value FROM settings WHERE key = ?').get(loginBatikMigrationKey);
@@ -388,6 +390,11 @@ function migrateSuperAdminSupport() {
     } finally {
       db.exec('PRAGMA foreign_keys = ON;');
     }
+  }
+
+  const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
+  if (!userColumns.has('avatar_path')) {
+    db.exec("ALTER TABLE users ADD COLUMN avatar_path TEXT DEFAULT ''");
   }
 
   const existingSuperAdmin = db.prepare("SELECT id, role, is_active FROM users WHERE username = 'superadmin'").get();

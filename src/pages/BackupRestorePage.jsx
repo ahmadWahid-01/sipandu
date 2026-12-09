@@ -14,6 +14,8 @@ export function BackupRestorePage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [clearAllOpen, setClearAllOpen] = useState(false);
+  const [clearAllBusy, setClearAllBusy] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [uploadRestoreFile, setUploadRestoreFile] = useState(null);
   const [uploadRestoreBusy, setUploadRestoreBusy] = useState(false);
@@ -151,6 +153,16 @@ export function BackupRestorePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {backups.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setClearAllOpen(true)}
+              className="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700 cursor-pointer flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[18px]">delete_sweep</span>
+              <span>Hapus Semua</span>
+            </button>
+          )}
           <label className="px-4 py-2.5 rounded-xl border border-accent-border bg-white hover:bg-accent-soft text-xs font-bold text-accent cursor-pointer flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[18px]">upload_file</span>
             <span>Restore dari File (.zip)</span>
@@ -342,6 +354,29 @@ export function BackupRestorePage() {
         variant="danger"
         loading={deleteBusy}
         error={deleteError}
+      />
+      <ConfirmDialog
+        open={clearAllOpen}
+        onClose={() => !clearAllBusy && setClearAllOpen(false)}
+        onConfirm={async () => {
+          setClearAllBusy(true);
+          setError('');
+          try {
+            const res = await apiFetch('/api/backup/all', { method: 'DELETE' });
+            setClearAllOpen(false);
+            setMsg(`Berhasil menghapus ${res.deleted || 0} file backup.`);
+            loadBackups();
+          } catch (err) {
+            setError(err.message);
+          } finally {
+            setClearAllBusy(false);
+          }
+        }}
+        title="Hapus Semua File Backup?"
+        description="Seluruh file cadangan (.zip) di server akan dihapus permanen dan tidak dapat dipulihkan."
+        confirmLabel="Ya, Hapus Semua"
+        variant="danger"
+        loading={clearAllBusy}
       />
     </div>
   );

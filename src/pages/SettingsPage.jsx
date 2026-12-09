@@ -8,6 +8,7 @@ import { KopSurat } from '../components/KopSurat';
 import { SignatureBlock, DualSignatureBlock, SIGNATURE_EFFECTS, STAMP_EFFECTS, getSignatureFilterStyle, getStampFilterStyle } from '../components/SignatureBlock';
 import { SignaturePadModal } from '../components/SignaturePadModal';
 import { SuccessToastPopup } from '../components/SuccessToastPopup';
+import { SuperAdminMonitoring } from '../components/SuperAdminMonitoring';
 import { normalizeUiFontSize } from '../lib/uiPreferences';
 
 const THEME_PRESETS = [
@@ -283,7 +284,7 @@ export function SettingsPage({
 
   const handleSave = () => handleSaveChanges();
 
-  const handleUpload = async (type) => {
+  const handleUpload = async (type, appLogoSlotIndex = null) => {
     if (!isAdmin || saving || uploading) return;
     const input = document.createElement('input');
     input.type = 'file';
@@ -297,7 +298,44 @@ export function SettingsPage({
       onDirtyChange?.(true);
       try {
         const res = await apiFetch(`/api/settings/upload/${type}`, { method: 'POST', body: fd });
-        if (type === 'footer_logo') {
+        if (type === 'app_logo') {
+          let currentAppLogos = [];
+          try {
+            currentAppLogos = JSON.parse(settings.app_logos_json || '[]');
+            if (!Array.isArray(currentAppLogos)) currentAppLogos = [];
+          } catch {
+            currentAppLogos = [];
+          }
+          if (currentAppLogos.length === 0 && settings.app_logo_path) {
+            currentAppLogos = [settings.app_logo_path];
+          }
+          const nextLogos = [...currentAppLogos];
+          if (appLogoSlotIndex !== null && appLogoSlotIndex >= 0 && appLogoSlotIndex < nextLogos.length) {
+            const wasActive = settings.app_logo_path === nextLogos[appLogoSlotIndex];
+            nextLogos[appLogoSlotIndex] = res.path;
+            const next = {
+              ...settings,
+              app_logos_json: JSON.stringify(nextLogos.slice(0, 3)),
+              app_logo_path: wasActive || !settings.app_logo_path ? res.path : settings.app_logo_path
+            };
+            setSettings(next);
+            onDirtyChange?.(settingsDiffer(next, savedSettings));
+          } else {
+            if (nextLogos.length >= 3) {
+              setError('Maksimal 3 logo aplikasi yang dapat disimpan.');
+              return;
+            }
+            nextLogos.push(res.path);
+            const next = {
+              ...settings,
+              app_logos_json: JSON.stringify(nextLogos),
+              app_logo_path: settings.app_logo_path || nextLogos[0]
+            };
+            setSettings(next);
+            onDirtyChange?.(settingsDiffer(next, savedSettings));
+          }
+          setMsg('Logo aplikasi berhasil diperbarui.');
+        } else if (type === 'footer_logo') {
           let currentLogos = [];
           try {
             currentLogos = JSON.parse(settings.footer_extra_logos_json || '[]');
@@ -1736,6 +1774,16 @@ export function SettingsPage({
             } catch {
               extraFooterLogos = [];
             }
+            let appLogos = [];
+            try {
+              const parsedAppLogos = JSON.parse(settings.app_logos_json || '[]');
+              if (Array.isArray(parsedAppLogos)) appLogos = parsedAppLogos.filter(Boolean).slice(0, 3);
+            } catch {
+              appLogos = [];
+            }
+            if (appLogos.length === 0 && settings.app_logo_path) {
+              appLogos = [settings.app_logo_path];
+            }
             const updateMenuStatus = (menuId, statusVal) => {
               const nextMap = { ...menuStatus, [menuId]: statusVal };
               if (statusVal === 'active') delete nextMap[menuId];
@@ -1755,6 +1803,7 @@ export function SettingsPage({
             ];
             return (
               <div className="space-y-6">
+                <SuperAdminMonitoring />
                 <section className="rounded-2xl border border-accent-border bg-accent-subtle/40 p-5 space-y-4">
                   <div>
                     <h2 className="text-lg font-bold text-[#302820]">Kontrol Status Menu (Super Admin)</h2>
@@ -1792,32 +1841,108 @@ export function SettingsPage({
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3 rounded-xl border border-accent-border bg-accent-subtle/40 p-4">
-                      <div className="text-xs font-bold text-accent">Logo Aplikasi (Sidebar &amp; Brand Footer)</div>
-                      <div className="w-24 h-24 rounded-xl border-2 border-dashed border-accent-border bg-white flex items-center justify-center overflow-hidden p-2">
-                        {settings.app_logo_path ? (
-                          <img src={settings.app_logo_path} alt="Logo Aplikasi" className="max-w-full max-h-full object-contain" />
-                        ) : (
-                          <span className="text-[11px] text-accent-muted text-center">Pakai Logo Desa</span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleUpload('app_logo')}
-                          className="px-3.5 py-1.5 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-                        >
-                          Ganti Logo Aplikasi
-                        </button>
-                        {settings.app_logo_path && (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-xs font-bold text-accent">Logo Aplikasi (Maks. 3 Logo)</div>
+                        {appLogos.length < 3 && (
                           <button
                             type="button"
-                            onClick={() => updateField('app_logo_path', '')}
-                            className="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
+                            onClick={() => handleUpload('app_logo')}
+                            className="px-3 py-1 rounded-lg bg-accent text-white text-[11px] font-bold cursor-pointer"
                           >
-                            Reset Default
+                            + Tambah Logo ({appLogos.length}/3)
                           </button>
                         )}
                       </div>
+                      <p className="text-[11px] text-accent-muted">
+                        Logo No. 1 menjadi pilihan default. Pilih logo yang ingin ditampilkan di Sidebar &amp; Brand Footer.
+                      </p>
+                      <div className="space-y-2">
+                        {appLogos.length === 0 ? (
+                          <div className="rounded-xl border border-dashed border-accent-border bg-white p-4 text-center text-xs text-accent-muted">
+                            Belum ada logo aplikasi khusus (saat ini memakai Logo Desa default).
+                          </div>
+                        ) : (
+                          appLogos.map((logoUrl, idx) => {
+                            const isSelected = (settings.app_logo_path || appLogos[0]) === logoUrl;
+                            return (
+                              <div
+                                key={`${logoUrl}-${idx}`}
+                                className={`flex items-center justify-between gap-3 rounded-xl border p-2.5 bg-white ${
+                                  isSelected ? 'border-accent ring-1 ring-accent' : 'border-accent-border'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-12 h-12 rounded-lg border border-accent-border bg-accent-subtle/40 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <img src={logoUrl} alt={`Logo ${idx + 1}`} className="max-w-full max-h-full object-contain" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold text-[#302820] flex items-center gap-1.5">
+                                      <span>Logo {idx + 1}</span>
+                                      {idx === 0 && (
+                                        <span className="px-1.5 py-0.5 rounded bg-accent-soft text-accent text-[10px] font-bold">
+                                          Default
+                                        </span>
+                                      )}
+                                      {isSelected && (
+                                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                          Dipakai
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  {!isSelected && (
+                                    <button
+                                      type="button"
+                                      onClick={() => updateField('app_logo_path', logoUrl)}
+                                      className="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-bold cursor-pointer"
+                                    >
+                                      Pilih
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpload('app_logo', idx)}
+                                    className="px-2.5 py-1 rounded-lg border border-accent-border bg-accent-subtle text-accent text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Ubah
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextLogos = appLogos.filter((_, i) => i !== idx);
+                                      const nextActive =
+                                        settings.app_logo_path === logoUrl
+                                          ? nextLogos[0] || ''
+                                          : settings.app_logo_path;
+                                      const next = {
+                                        ...settings,
+                                        app_logos_json: JSON.stringify(nextLogos),
+                                        app_logo_path: nextActive
+                                      };
+                                      setSettings(next);
+                                      onDirtyChange?.(settingsDiffer(next, savedSettings));
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Hapus
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                      {settings.app_logo_path && (
+                        <button
+                          type="button"
+                          onClick={() => updateField('app_logo_path', '')}
+                          className="px-3 py-1 rounded-lg border border-accent-border bg-white text-accent-dark text-[11px] font-semibold cursor-pointer"
+                        >
+                          Pakai Logo Desa Bawaan
+                        </button>
+                      )}
                     </div>
 
                     <div className="space-y-3 rounded-xl border border-accent-border bg-accent-subtle/40 p-4">
@@ -1949,7 +2074,7 @@ export function SettingsPage({
                       Sesuaikan nama aplikasi pada Sidebar/Footer, teks hak cipta, serta kebijakan tanda tangan digital.
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-accent mb-1">Nama Aplikasi (Sidebar &amp; Footer)</label>
                       <input
@@ -1967,6 +2092,17 @@ export function SettingsPage({
                         value={settings.footer_copyright_text || ''}
                         onChange={(e) => updateField('footer_copyright_text', e.target.value)}
                         placeholder={`Hak Cipta © ${new Date().getFullYear()} Ahmad Wahid Al A`}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-accent-border text-xs focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-accent mb-1">Durasi Sesi Login (Hari)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="90"
+                        value={settings.session_duration_days || '7'}
+                        onChange={(e) => updateField('session_duration_days', e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-accent-border text-xs focus:outline-none focus:border-accent"
                       />
                     </div>

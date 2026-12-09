@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../lib/api';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export function ActivityLogsPage() {
   const [logs, setLogs] = useState([]);
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [msg, setMsg] = useState('');
+  const [clearOpen, setClearOpen] = useState(false);
+  const [clearBusy, setClearBusy] = useState(false);
 
   const loadLogs = (page = 1) => {
     setLoading(true);
+    setError('');
     const params = new URLSearchParams({ page: String(page), limit: '25' });
     if (search.trim()) params.set('search', search.trim());
     apiFetch(`/api/logs?${params.toString()}`)
@@ -16,8 +22,23 @@ export function ActivityLogsPage() {
         setLogs(res.logs || []);
         setPagination(res.pagination || { page: 1, totalPages: 1, total: 0 });
       })
-      .catch(console.error)
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+  };
+
+  const handleClearAll = async () => {
+    setClearBusy(true);
+    setError('');
+    try {
+      const res = await apiFetch('/api/logs/all', { method: 'DELETE' });
+      setClearOpen(false);
+      setMsg(`Berhasil menghapus ${res.deleted || 0} catatan log aktivitas.`);
+      loadLogs(1);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setClearBusy(false);
+    }
   };
 
   useEffect(() => {
@@ -33,14 +54,29 @@ export function ActivityLogsPage() {
             Catatan audit seluruh aktivitas pengguna (Login, Surat, Template, Pengaturan, Backup).
           </p>
         </div>
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari nama pengguna atau aktivitas..."
-          className="px-4 py-2 rounded-xl border border-accent-border bg-white text-sm w-full sm:w-72"
-        />
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama pengguna atau aktivitas..."
+            className="px-4 py-2 rounded-xl border border-accent-border bg-white text-sm w-full sm:w-64"
+          />
+          {logs.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setClearOpen(true)}
+              className="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <span className="material-symbols-outlined text-[16px]">delete_sweep</span>
+              <span>Hapus Semua</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{msg}</div>}
+      {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
       <div className="bg-white rounded-2xl border border-accent-border overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
@@ -105,6 +141,16 @@ export function ActivityLogsPage() {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={clearOpen}
+        onClose={() => !clearBusy && setClearOpen(false)}
+        onConfirm={handleClearAll}
+        title="Hapus Semua Log Aktivitas?"
+        description="Seluruh riwayat log aktivitas akan dihapus permanen dan tidak dapat dikembalikan."
+        confirmLabel="Ya, Hapus Semua"
+        variant="danger"
+        loading={clearBusy}
+      />
     </div>
   );
 }

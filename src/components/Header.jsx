@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { InstallAppButton } from './InstallAppButton';
 
-export function Header({ user, onOpenMobile, onQuickSearch }) {
+export function Header({ user, onOpenMobile, onQuickSearch, onOpenProfile }) {
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => new Date());
 
@@ -72,7 +72,12 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
         </div>
 
         {/* User Profile (Name centered with role) */}
-        <div className="flex items-center gap-3 pl-4 border-l border-accent-border">
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          title="Pengaturan Profil Petugas"
+          className="flex items-center gap-3 pl-4 border-l border-accent-border hover:opacity-85 transition-opacity cursor-pointer text-left"
+        >
           <div className="hidden sm:flex flex-col items-center justify-center text-center leading-tight">
             <div className="text-sm font-bold text-[#302820]">{user?.full_name}</div>
             <div className="text-[11px] font-semibold text-accent mt-0.5">
@@ -83,10 +88,14 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
                   : user?.jabatan || 'Perangkat Desa'}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent-border flex items-center justify-center text-accent font-bold text-sm shrink-0">
-            {(user?.full_name || 'A').slice(0, 2).toUpperCase()}
+          <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent-border flex items-center justify-center text-accent font-bold text-sm shrink-0 overflow-hidden">
+            {user?.avatar_path ? (
+              <img src={user.avatar_path} alt={user.full_name} className="w-full h-full object-cover" />
+            ) : (
+              (user?.full_name || 'A').slice(0, 2).toUpperCase()
+            )}
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

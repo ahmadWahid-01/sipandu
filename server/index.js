@@ -18,6 +18,7 @@ const reportsRoutes = require('./routes/reports');
 const backupRoutes = require('./routes/backup');
 const logsRoutes = require('./routes/logs');
 const populationRoutes = require('./routes/population');
+const superadminRoutes = require('./routes/superadmin');
 
 const app = express();
 app.disable('x-powered-by');
@@ -61,6 +62,7 @@ app.use('/api/reports', reportsRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/logs', logsRoutes);
 app.use('/api/population', populationRoutes);
+app.use('/api/superadmin', superadminRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

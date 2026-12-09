@@ -30,7 +30,7 @@ function requireAuth(req, res, next) {
 
   const db = getDb();
   const session = db.prepare(`
-    SELECT s.id AS session_id, s.expires_at, u.id, u.username, u.full_name, u.nip, u.jabatan, u.role, u.is_active
+    SELECT s.id AS session_id, s.expires_at, u.id, u.username, u.full_name, u.nip, u.jabatan, u.role, u.is_active, u.avatar_path
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.id = ?
@@ -55,7 +55,8 @@ function requireAuth(req, res, next) {
     full_name: session.full_name,
     nip: session.nip,
     jabatan: session.jabatan,
-    role: session.role
+    role: session.role,
+    avatar_path: session.avatar_path || ''
   };
   req.sessionId = sessionId;
   next();

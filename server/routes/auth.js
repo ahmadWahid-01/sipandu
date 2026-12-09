@@ -1,12 +1,38 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
-const { getDb } = require('../db');
+const path = require('node:path');
+const fs = require('node:fs');
+const multer = require('multer');
+const { getDb, UPLOADS_DIR } = require('../db');
 const { signToken, requireAuth } = require('../middleware/auth');
 const { logActivity } = require('../utils/audit');
 const { getJakartaParts } = require('../utils/date');
 
 const router = express.Router();
+
+const avatarStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.png';
+    cb(null, `avatar-${req.user.id}-${Date.now()}${ext}`);
+  }
+});
+
+const uploadAvatar = multer({
+  storage: avatarStorage,
+  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowedExt = ['.png', '.jpg', '.jpeg', '.webp'];
+    const allowedMime = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = String(file.mimetype || '').toLowerCase();
+    if (!allowedExt.includes(ext) && !allowedMime.includes(mime)) {
+      return cb(new Error('Format foto profil harus PNG, JPG, atau WEBP.'));
+    }
+    cb(null, true);
+  }
+});
 
 // In-memory brute-force rate limiter for login
 const loginAttempts = new Map();
@@ -93,8 +119,10 @@ router.post('/login', (req, res) => {
     return res.status(403).json({ error: 'Akun Anda sedang dinonaktifkan. Hubungi Administrator.' });
   }
 
+  const defaultDaysRow = db.prepare("SELECT value FROM settings WHERE key = 'session_duration_days'").get();
+  const configuredDays = Math.max(1, Math.min(90, parseInt(defaultDaysRow?.value || '7', 10) || 7));
   const sessionId = crypto.randomBytes(32).toString('hex');
-  const days = remember ? 30 : 1;
+  const days = remember ? Math.max(configuredDays, 30) : configuredDays;
   const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
   const now = getJakartaParts(new Date()).isoDateTime;
 
@@ -130,7 +158,8 @@ router.post('/login', (req, res) => {
       full_name: user.full_name,
       nip: user.nip,
       jabatan: user.jabatan,
-      role: user.role
+      role: user.role,
+      avatar_path: user.avatar_path || ''
     }
   });
 });
@@ -152,6 +181,89 @@ router.post('/logout', requireAuth, (req, res) => {
 
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
+});
+
+router.put('/profile', requireAuth, (req, res) => {
+  const db = getDb();
+  const { full_name, nip, jabatan } = req.body || {};
+  const cleanName = String(full_name || '').trim();
+  if (cleanName.length < 2) {
+    return res.status(400).json({ error: 'Nama petugas minimal 2 karakter.' });
+  }
+  const cleanNip = String(nip || '').trim();
+  const cleanJabatan = String(jabatan || '').trim() || req.user.jabatan || 'Perangkat Desa';
+  const now = getJakartaParts(new Date()).isoDateTime;
+
+  db.prepare('UPDATE users SET full_name = ?, nip = ?, jabatan = ?, updated_at = ? WHERE id = ?')
+    .run(cleanName, cleanNip, cleanJabatan, now, req.user.id);
+
+  logActivity(db, {
+    userId: req.user.id,
+    userName: cleanName,
+    userRole: req.user.role,
+    action: 'UPDATE_PROFILE',
+    description: `Memperbarui profil petugas (${cleanName}).`,
+    ip: req.ip
+  });
+
+  const updated = db
+    .prepare('SELECT id, username, full_name, nip, jabatan, role, avatar_path FROM users WHERE id = ?')
+    .get(req.user.id);
+  res.json({ user: { ...updated, avatar_path: updated.avatar_path || '' } });
+});
+
+router.post('/profile/avatar', requireAuth, (req, res) => {
+  uploadAvatar.single('file')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message || 'Gagal mengunggah foto profil.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: 'File foto profil wajib dipilih.' });
+    }
+    const db = getDb();
+    const existing = db.prepare('SELECT avatar_path FROM users WHERE id = ?').get(req.user.id);
+    if (existing?.avatar_path && existing.avatar_path.startsWith('/uploads/')) {
+      const oldPath = path.join(UPLOADS_DIR, path.basename(existing.avatar_path));
+      try {
+        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      } catch {}
+    }
+
+    const avatarUrl = `/uploads/${req.file.filename}`;
+    const now = getJakartaParts(new Date()).isoDateTime;
+    db.prepare('UPDATE users SET avatar_path = ?, updated_at = ? WHERE id = ?').run(avatarUrl, now, req.user.id);
+
+    logActivity(db, {
+      userId: req.user.id,
+      userName: req.user.full_name,
+      userRole: req.user.role,
+      action: 'UPDATE_AVATAR',
+      description: 'Mengubah foto profil petugas.',
+      ip: req.ip
+    });
+
+    const updated = db
+      .prepare('SELECT id, username, full_name, nip, jabatan, role, avatar_path FROM users WHERE id = ?')
+      .get(req.user.id);
+    res.json({ user: { ...updated, avatar_path: updated.avatar_path || '' } });
+  });
+});
+
+router.delete('/profile/avatar', requireAuth, (req, res) => {
+  const db = getDb();
+  const existing = db.prepare('SELECT avatar_path FROM users WHERE id = ?').get(req.user.id);
+  if (existing?.avatar_path && existing.avatar_path.startsWith('/uploads/')) {
+    const oldPath = path.join(UPLOADS_DIR, path.basename(existing.avatar_path));
+    try {
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    } catch {}
+  }
+  const now = getJakartaParts(new Date()).isoDateTime;
+  db.prepare("UPDATE users SET avatar_path = '', updated_at = ? WHERE id = ?").run(now, req.user.id);
+  const updated = db
+    .prepare('SELECT id, username, full_name, nip, jabatan, role, avatar_path FROM users WHERE id = ?')
+    .get(req.user.id);
+  res.json({ user: { ...updated, avatar_path: '' } });
 });
 
 module.exports = router;

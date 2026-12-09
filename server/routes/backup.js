@@ -184,6 +184,29 @@ router.post('/upload-restore', requireAuth, requireAdmin, upload.single('file'),
   }
 });
 
+router.delete('/all', requireAuth, requireAdmin, (req, res) => {
+  let deleted = 0;
+  if (fs.existsSync(BACKUPS_DIR)) {
+    const files = fs.readdirSync(BACKUPS_DIR).filter((f) => f.toLowerCase().endsWith('.zip'));
+    for (const file of files) {
+      try {
+        fs.unlinkSync(path.join(BACKUPS_DIR, file));
+        deleted += 1;
+      } catch {}
+    }
+  }
+  const db = getDb();
+  logActivity(db, {
+    userId: req.user.id,
+    userName: req.user.full_name,
+    userRole: req.user.role,
+    action: 'HAPUS_SEMUA_BACKUP',
+    description: `Menghapus seluruh file backup (${deleted} file).`,
+    ip: req.ip
+  });
+  res.json({ ok: true, deleted });
+});
+
 router.delete('/:filename', requireAuth, requireAdmin, (req, res) => {
   const safeName = path.basename(req.params.filename);
   if (safeName !== req.params.filename || !safeName.toLowerCase().endsWith('.zip')) {

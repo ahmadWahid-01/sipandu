@@ -45,6 +45,7 @@ router.get('/public', (req, res) => {
       'ui_font_size',
       'menu_status_json',
       'app_logo_path',
+      'app_logos_json',
       'footer_extra_logos_json',
       'global_maintenance_mode',
       'system_banner_enabled',

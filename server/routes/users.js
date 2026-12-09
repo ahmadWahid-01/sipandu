@@ -10,7 +10,7 @@ const router = express.Router();
 router.get('/', requireAuth, requireAdmin, (req, res) => {
   const db = getDb();
   const users = db
-    .prepare('SELECT id, username, full_name, nip, jabatan, role, is_active, last_login_at, created_at FROM users ORDER BY id ASC')
+    .prepare('SELECT id, username, full_name, nip, jabatan, role, is_active, avatar_path, last_login_at, created_at FROM users ORDER BY id ASC')
     .all();
   res.json({ users });
 });
@@ -197,7 +197,7 @@ router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
 
 router.post('/:id/impersonate', requireAuth, requireSuperAdmin, (req, res) => {
   const db = getDb();
-  const target = db.prepare('SELECT id, username, full_name, nip, jabatan, role, is_active FROM users WHERE id = ?').get(req.params.id);
+  const target = db.prepare('SELECT id, username, full_name, nip, jabatan, role, is_active, avatar_path FROM users WHERE id = ?').get(req.params.id);
   if (!target) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
   if (!target.is_active) {
     return res.status(400).json({ error: 'Akun yang sedang diban/nonaktif tidak dapat digunakan untuk ganti akun.' });

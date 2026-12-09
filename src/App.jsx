@@ -4,6 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { AppFooter } from './components/AppFooter';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { ProfileModal } from './components/ProfileModal';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CreateLetterPage } from './pages/CreateLetterPage';
@@ -32,6 +33,7 @@ const CACHED_UI_SETTING_KEYS = [
   'ui_sidebar_collapsed',
   'menu_status_json',
   'app_logo_path',
+  'app_logos_json',
   'footer_extra_logos_json',
   'global_maintenance_mode',
   'system_banner_enabled',
@@ -190,6 +192,8 @@ export default function App() {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [switchNotice, setSwitchNotice] = useState(null);
   const settingsDirtyRef = useRef(false);
   const pageDirtyRef = useRef(false);
   const pendingSettingsActionRef = useRef(null);
@@ -563,6 +567,12 @@ export default function App() {
               setUser(switchedUser);
               setActivePage('dashboard');
               loadAndApplySettings();
+              setSwitchNotice({
+                username: switchedUser.username,
+                fullName: switchedUser.full_name,
+                role: switchedUser.role
+              });
+              setTimeout(() => setSwitchNotice(null), 4000);
             }}
           />
         );
@@ -605,7 +615,29 @@ export default function App() {
           onOpenMobile={() => setMobileMenuOpen(true)}
           onNavigate={navigate}
           onQuickSearch={handleQuickSearch}
+          onOpenProfile={() => setProfileModalOpen(true)}
         />
+
+        {switchNotice && (
+          <div className="fixed top-20 right-5 z-50 max-w-sm rounded-2xl border border-emerald-200 bg-white/95 backdrop-blur-md shadow-2xl p-4 flex items-start gap-3 no-print animate-[popIn_0.2s_ease-out]">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined">swap_horiz</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-extrabold text-[#302820]">Berhasil Beralih Akun</div>
+              <p className="text-[11px] text-accent-muted mt-0.5">
+                Sekarang Anda masuk sebagai <strong className="text-[#302820]">{switchNotice.fullName}</strong> (@{switchNotice.username}).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSwitchNotice(null)}
+              className="text-accent-muted hover:text-[#302820] cursor-pointer text-xs font-bold"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         {bannerEnabled && (
           <div className={`mx-4 lg:mx-7 mt-4 rounded-xl border px-4 py-2.5 text-xs font-semibold flex items-center gap-2 no-print ${bannerToneClass}`}>
@@ -620,7 +652,11 @@ export default function App() {
               <div className="relative z-10 blur-sm pointer-events-none select-none opacity-60">
                 {renderPage()}
               </div>
-              <div className="absolute inset-0 z-20 flex items-center justify-center p-4">
+              <div
+                className={`fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto ${
+                  sidebarCollapsed ? 'lg:left-[78px]' : 'lg:left-[264px]'
+                }`}
+              >
                 <div className="max-w-md w-full rounded-3xl border border-accent-border bg-white/95 backdrop-blur-md p-7 text-center shadow-2xl space-y-3">
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
                     <span className="material-symbols-outlined text-3xl">
@@ -690,6 +726,12 @@ export default function App() {
         confirmLabel="Ya, Tinggalkan"
         cancelLabel="Batal (Tetap di Halaman)"
         variant="warning"
+      />
+      <ProfileModal
+        open={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        user={user}
+        onUserUpdated={(updatedUser) => setUser((prev) => ({ ...(prev || {}), ...updatedUser }))}
       />
     </div>
   );

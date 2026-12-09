@@ -36,4 +36,10 @@ router.get('/', requireAuth, requireAdmin, (req, res) => {
   });
 });
 
+router.delete('/all', requireAuth, requireAdmin, (req, res) => {
+  const db = getDb();
+  const info = db.prepare('DELETE FROM activity_logs').run();
+  res.json({ ok: true, deleted: info.changes || 0 });
+});
+
 module.exports = router;

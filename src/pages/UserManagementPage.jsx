@@ -13,6 +13,9 @@ export function UserManagementPage({ user, onUserChange, onSwitchUser }) {
   const [confirmUser, setConfirmUser] = useState(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmError, setConfirmError] = useState('');
+  const [switchTarget, setSwitchTarget] = useState(null);
+  const [switchBusy, setSwitchBusy] = useState(false);
+  const [switchError, setSwitchError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     username: '',
@@ -222,13 +225,9 @@ export function UserManagementPage({ user, onUserChange, onSwitchUser }) {
                           <>
                             {isSuperAdmin && u.id !== user?.id && Boolean(u.is_active) && (
                               <button
-                                onClick={async () => {
-                                  try {
-                                    const res = await apiFetch(`/api/users/${u.id}/impersonate`, { method: 'POST' });
-                                    if (res.user && onSwitchUser) onSwitchUser(res.user);
-                                  } catch (err) {
-                                    setError(err.message);
-                                  }
+                                onClick={() => {
+                                  setSwitchError('');
+                                  setSwitchTarget(u);
                                 }}
                                 className="p-1.5 rounded-lg text-purple-700 hover:bg-purple-50 cursor-pointer"
                                 title="Ganti Akun (Masuk sebagai pengguna ini)"
@@ -456,6 +455,36 @@ export function UserManagementPage({ user, onUserChange, onSwitchUser }) {
           </div>
         </form>
       </Modal>
+      <ConfirmDialog
+        open={!!switchTarget}
+        onClose={() => {
+          if (!switchBusy) {
+            setSwitchTarget(null);
+            setSwitchError('');
+          }
+        }}
+        onConfirm={async () => {
+          if (!switchTarget) return;
+          setSwitchBusy(true);
+          setSwitchError('');
+          try {
+            const res = await apiFetch(`/api/users/${switchTarget.id}/impersonate`, { method: 'POST' });
+            setSwitchTarget(null);
+            if (res.user && onSwitchUser) onSwitchUser(res.user);
+          } catch (err) {
+            setSwitchError(err.message);
+          } finally {
+            setSwitchBusy(false);
+          }
+        }}
+        title="Beralih ke Akun Pengguna?"
+        description={`Anda akan masuk ke sistem sebagai ${switchTarget?.full_name || ''} (@${switchTarget?.username || ''}).`}
+        detail="Untuk kembali ke akun Super Admin nanti, silakan logout lalu login kembali menggunakan akun Super Admin."
+        confirmLabel="Ya, Beralih Akun"
+        variant="warning"
+        loading={switchBusy}
+        error={switchError}
+      />
     </div>
   );
 }
