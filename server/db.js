@@ -395,14 +395,21 @@ function migrateSuperAdminSupport() {
     if (existingSuperAdmin.role !== 'super_admin' || !existingSuperAdmin.is_active) {
       db.prepare("UPDATE users SET role = 'super_admin', is_active = 1 WHERE id = ?").run(existingSuperAdmin.id);
     }
+    const pwMigrated = db.prepare("SELECT value FROM settings WHERE key = 'superadmin_pw_v2'").get();
+    if (!pwMigrated) {
+      const hash = bcrypt.hashSync('Superadmin123', 10);
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, existingSuperAdmin.id);
+      db.prepare("INSERT INTO settings (key, value) VALUES ('superadmin_pw_v2', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+    }
   } else {
     const hasSuperAdmin = db.prepare("SELECT id FROM users WHERE role = 'super_admin'").get();
     if (!hasSuperAdmin) {
-      const hash = bcrypt.hashSync('SuperAdmin@2026', 10);
+      const hash = bcrypt.hashSync('Superadmin123', 10);
       db.prepare(`
         INSERT INTO users (username, password_hash, full_name, jabatan, role, is_active)
         VALUES ('superadmin', ?, 'Super Administrator', 'Super Admin Sistem', 'super_admin', 1)
       `).run(hash);
+      db.prepare("INSERT INTO settings (key, value) VALUES ('superadmin_pw_v2', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
     }
   }
 }
