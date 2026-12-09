@@ -460,7 +460,7 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
               <div className="text-xs font-bold text-accent uppercase tracking-wider mb-3">
                 Preview Langsung Template (Ukuran A4)
               </div>
-              <div className="overflow-x-hidden rounded-xl border border-accent-border bg-neutral-200 p-3 flex justify-center">
+              <div className="overflow-y-auto overflow-x-hidden max-h-[calc(100vh-14rem)] rounded-xl border border-accent-border bg-neutral-200 p-3 flex justify-center">
                 <div
                   style={{
                     width: `${Math.round(794 * previewScale)}px`,

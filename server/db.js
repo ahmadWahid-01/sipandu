@@ -390,12 +390,14 @@ function migrateSuperAdminSupport() {
     }
   }
 
-  const hasSuperAdmin = db.prepare("SELECT id FROM users WHERE role = 'super_admin'").get();
-  if (!hasSuperAdmin) {
-    const existingUsername = db.prepare("SELECT id FROM users WHERE username = 'superadmin'").get();
-    if (existingUsername) {
-      db.prepare("UPDATE users SET role = 'super_admin', is_active = 1 WHERE id = ?").run(existingUsername.id);
-    } else {
+  const existingSuperAdmin = db.prepare("SELECT id, role, is_active FROM users WHERE username = 'superadmin'").get();
+  if (existingSuperAdmin) {
+    if (existingSuperAdmin.role !== 'super_admin' || !existingSuperAdmin.is_active) {
+      db.prepare("UPDATE users SET role = 'super_admin', is_active = 1 WHERE id = ?").run(existingSuperAdmin.id);
+    }
+  } else {
+    const hasSuperAdmin = db.prepare("SELECT id FROM users WHERE role = 'super_admin'").get();
+    if (!hasSuperAdmin) {
       const hash = bcrypt.hashSync('SuperAdmin@2026', 10);
       db.prepare(`
         INSERT INTO users (username, password_hash, full_name, jabatan, role, is_active)

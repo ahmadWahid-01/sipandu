@@ -212,60 +212,69 @@ export function UserManagementPage({ user, onUserChange, onSwitchUser }) {
                     </td>
                     <td className="py-3 px-4 text-xs text-accent-muted">{u.last_login_at || 'Belum pernah login'}</td>
                     <td className="py-3 px-4 text-right">
-                      <div className="inline-flex gap-1">
-                        {isSuperAdmin && u.id !== user?.id && Boolean(u.is_active) && (
-                          <button
-                            onClick={async () => {
-                              try {
-                                const res = await apiFetch(`/api/users/${u.id}/impersonate`, { method: 'POST' });
-                                if (res.user && onSwitchUser) onSwitchUser(res.user);
-                              } catch (err) {
-                                setError(err.message);
-                              }
-                            }}
-                            className="p-1.5 rounded-lg text-purple-700 hover:bg-purple-50 cursor-pointer"
-                            title="Ganti Akun (Masuk sebagai pengguna ini)"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
-                          </button>
-                        )}
-                        <button
-                          onClick={() => openEdit(u)}
-                          className="p-1.5 rounded-lg text-accent-dark hover:bg-accent-soft cursor-pointer"
-                          title="Edit Pengguna"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">edit</span>
-                        </button>
-                        <button
-                          onClick={() => toggleActive(u)}
-                          disabled={u.id === user?.id}
-                          className={`p-1.5 rounded-lg cursor-pointer ${
-                            u.id === user?.id
-                              ? 'text-accent-muted opacity-40 cursor-not-allowed'
-                              : u.is_active
-                              ? 'text-red-600 hover:bg-red-50'
-                              : 'text-emerald-700 hover:bg-emerald-50'
-                          }`}
-                          title={
-                            u.id === user?.id
-                              ? 'Tidak dapat menonaktifkan akun sendiri'
-                              : u.is_active
-                              ? 'Nonaktifkan Akun'
-                              : 'Aktifkan Akun'
-                          }
-                        >
-                          <span className="material-symbols-outlined text-[18px]">
-                            {u.is_active ? 'person_off' : 'person'}
+                      <div className="inline-flex gap-1 items-center">
+                        {u.role === 'super_admin' ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">
+                            <span className="material-symbols-outlined text-[14px]">lock</span>
+                            Dilindungi
                           </span>
-                        </button>
-                        {u.id !== user?.id && (
-                          <button
-                            onClick={() => requestDelete(u)}
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                            title="Hapus Akun Permanen"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
-                          </button>
+                        ) : (
+                          <>
+                            {isSuperAdmin && u.id !== user?.id && Boolean(u.is_active) && (
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    const res = await apiFetch(`/api/users/${u.id}/impersonate`, { method: 'POST' });
+                                    if (res.user && onSwitchUser) onSwitchUser(res.user);
+                                  } catch (err) {
+                                    setError(err.message);
+                                  }
+                                }}
+                                className="p-1.5 rounded-lg text-purple-700 hover:bg-purple-50 cursor-pointer"
+                                title="Ganti Akun (Masuk sebagai pengguna ini)"
+                              >
+                                <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => openEdit(u)}
+                              className="p-1.5 rounded-lg text-accent-dark hover:bg-accent-soft cursor-pointer"
+                              title="Edit Pengguna"
+                            >
+                              <span className="material-symbols-outlined text-[18px]">edit</span>
+                            </button>
+                            <button
+                              onClick={() => toggleActive(u)}
+                              disabled={u.id === user?.id}
+                              className={`p-1.5 rounded-lg cursor-pointer ${
+                                u.id === user?.id
+                                  ? 'text-accent-muted opacity-40 cursor-not-allowed'
+                                  : u.is_active
+                                  ? 'text-red-600 hover:bg-red-50'
+                                  : 'text-emerald-700 hover:bg-emerald-50'
+                              }`}
+                              title={
+                                u.id === user?.id
+                                  ? 'Tidak dapat menonaktifkan akun sendiri'
+                                  : u.is_active
+                                  ? 'Nonaktifkan Akun'
+                                  : 'Aktifkan Akun'
+                              }
+                            >
+                              <span className="material-symbols-outlined text-[18px]">
+                                {u.is_active ? 'person_off' : 'person'}
+                              </span>
+                            </button>
+                            {u.id !== user?.id && (
+                              <button
+                                onClick={() => requestDelete(u)}
+                                className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                                title="Hapus Akun Permanen"
+                              >
+                                <span className="material-symbols-outlined text-[18px]">delete</span>
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>

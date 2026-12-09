@@ -1456,6 +1456,7 @@ export function SettingsPage({
                     onChange={(value) => updateField('ui_font_size', value)}
                     ariaLabel="Ukuran font UI"
                     options={[
+                      { value: '15', label: 'Paling Kecil (15px)' },
                       { value: '17', label: 'Default / Rapi (17px)' },
                       { value: '19', label: 'Sedang (19px)' },
                       { value: '21', label: 'Besar (21px)' },

@@ -68,6 +68,10 @@ router.put('/:id', requireAuth, requireAdmin, (req, res) => {
   const existing = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
   if (!existing) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
 
+  if (existing.role === 'super_admin' || existing.username === 'superadmin') {
+    return res.status(403).json({ error: 'Akun Super Admin dilindungi dan tidak dapat dihapus.' });
+  }
+
   const { username, full_name, nip, jabatan, role, is_active, password } = req.body || {};
   const now = getJakartaParts(new Date()).isoDateTime;
   const newUsername = username !== undefined ? String(username).trim().toLowerCase() : existing.username;
@@ -80,8 +84,10 @@ router.put('/:id', requireAuth, requireAdmin, (req, res) => {
     return res.status(400).json({ error: `Username "${newUsername}" sudah terdaftar.` });
   }
 
-  if (existing.role === 'super_admin' && req.user.role !== 'super_admin') {
-    return res.status(403).json({ error: 'Hanya Super Admin yang dapat mengubah akun Super Admin.' });
+  if (existing.role === 'super_admin' || existing.username === 'superadmin') {
+    return res.status(403).json({
+      error: 'Akun Super Admin dilindungi dan tidak dapat diubah, dinonaktifkan, atau diubah perannya.'
+    });
   }
   if (existing.id === req.user.id && is_active === false) {
     return res.status(400).json({ error: 'Anda tidak dapat menonaktifkan akun Anda sendiri.' });

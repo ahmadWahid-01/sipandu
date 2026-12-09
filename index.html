@@ -27,7 +27,7 @@
           var raw = localStorage.getItem('sipandu_ui_preferences_v3');
           var s = raw ? JSON.parse(raw) : {};
           var fs = String((s && s.ui_font_size) || '17');
-          var validFs = ['17', '19', '21', '23'].indexOf(fs) !== -1 ? fs : '17';
+          var validFs = ['15', '17', '19', '21', '23'].indexOf(fs) !== -1 ? fs : '17';
           document.documentElement.style.fontSize = validFs + 'px';
           var varsRaw = localStorage.getItem('sipandu_css_vars_v1');
           if (varsRaw) {

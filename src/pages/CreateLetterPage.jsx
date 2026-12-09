@@ -1541,7 +1541,7 @@ export function CreateLetterPage({
               </button>
             </div>
 
-            <div className="rounded-xl border border-accent-border bg-neutral-200 p-3 overflow-x-hidden flex justify-center">
+            <div className="rounded-xl border border-accent-border bg-neutral-200 p-3 overflow-y-auto overflow-x-hidden max-h-[calc(100vh-14rem)] flex justify-center">
               <div
                 style={{
                   width: `${Math.round(794 * previewScale)}px`,
