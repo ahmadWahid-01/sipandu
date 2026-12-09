@@ -10,7 +10,7 @@ export function LetterNumbersPage({ user }) {
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user?.role);
 
   const loadData = async (page = 1) => {
     try {

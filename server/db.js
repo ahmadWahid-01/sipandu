@@ -1,4 +1,5 @@
 const { DatabaseSync } = require('node:sqlite');
+const bcrypt = require('bcryptjs');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -33,7 +34,7 @@ function initSchema() {
       full_name TEXT NOT NULL,
       nip TEXT DEFAULT '',
       jabatan TEXT DEFAULT 'Perangkat Desa',
-      role TEXT NOT NULL CHECK(role IN ('admin', 'perangkat')),
+      role TEXT NOT NULL CHECK(role IN ('super_admin', 'admin', 'perangkat')),
       is_active INTEGER NOT NULL DEFAULT 1,
       last_login_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
@@ -249,7 +250,7 @@ function seedDefaultSettings() {
     default_margin_bottom: '30',
     default_margin_left: '40',
     ui_font_family: 'Plus Jakarta Sans',
-    ui_font_size: '22',
+    ui_font_size: '17',
     ui_table_density: 'normal',
     ui_sidebar_collapsed: 'false',
     ui_theme_accent: '#593A2B',
@@ -287,6 +288,21 @@ function seedDefaultSettings() {
     }
     db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run(fontScaleMigrationV3Key, '1');
   }
+
+  const fontScaleMigrationV4Key = 'ui_font_size_migration_v4';
+  const fontScaleMigrationV4 = db.prepare('SELECT value FROM settings WHERE key = ?').get(fontScaleMigrationV4Key);
+  if (!fontScaleMigrationV4) {
+    const currentFontSize = db.prepare('SELECT value FROM settings WHERE key = ?').get('ui_font_size')?.value;
+    const migratedFontSize = { 20: '17', 22: '17', 24: '23' }[currentFontSize];
+    if (migratedFontSize) {
+      db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(migratedFontSize, 'ui_font_size');
+    }
+    db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run(fontScaleMigrationV4Key, '1');
+  }
+
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('menu_status_json', '{}');
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('footer_extra_logos_json', '[]');
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('app_logo_path', '');
 
   const loginBatikMigrationKey = 'ui_login_batik_migration_v2';
   const loginBatikMigration = db.prepare('SELECT value FROM settings WHERE key = ?').get(loginBatikMigrationKey);
@@ -341,8 +357,57 @@ function getDb() {
   return db;
 }
 
+function migrateSuperAdminSupport() {
+  const tableDef = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
+  if (tableDef?.sql && !tableDef.sql.includes("'super_admin'")) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    db.exec('BEGIN IMMEDIATE;');
+    try {
+      db.exec(`
+        CREATE TABLE users_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          username TEXT UNIQUE NOT NULL,
+          password_hash TEXT NOT NULL,
+          full_name TEXT NOT NULL,
+          nip TEXT DEFAULT '',
+          jabatan TEXT DEFAULT 'Perangkat Desa',
+          role TEXT NOT NULL CHECK(role IN ('super_admin', 'admin', 'perangkat')),
+          is_active INTEGER NOT NULL DEFAULT 1,
+          last_login_at TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours'))
+        );
+        INSERT INTO users_new SELECT * FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+      `);
+      db.exec('COMMIT;');
+    } catch (err) {
+      db.exec('ROLLBACK;');
+      throw err;
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+  }
+
+  const hasSuperAdmin = db.prepare("SELECT id FROM users WHERE role = 'super_admin'").get();
+  if (!hasSuperAdmin) {
+    const existingUsername = db.prepare("SELECT id FROM users WHERE username = 'superadmin'").get();
+    if (existingUsername) {
+      db.prepare("UPDATE users SET role = 'super_admin', is_active = 1 WHERE id = ?").run(existingUsername.id);
+    } else {
+      const hash = bcrypt.hashSync('SuperAdmin@2026', 10);
+      db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, jabatan, role, is_active)
+        VALUES ('superadmin', ?, 'Super Administrator', 'Super Admin Sistem', 'super_admin', 1)
+      `).run(hash);
+    }
+  }
+}
+
 initSchema();
 migrateCitizenColumns();
+migrateSuperAdminSupport();
 seedDefaultSettings();
 
 module.exports = {

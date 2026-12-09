@@ -13,7 +13,7 @@ export function DashboardPage({ user, onNavigate, batikPattern = 'kawung' }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const greetingName = user?.role === 'admin' ? 'Administrator' : user?.full_name || 'Perangkat Desa';
+  const greetingName = user?.role === 'super_admin' ? 'Super Admin' : user?.role === 'admin' ? 'Administrator' : user?.full_name || 'Perangkat Desa';
   const stats = data?.stats || {
     totalSurat: 0,
     suratHariIni: 0,
@@ -230,7 +230,7 @@ export function DashboardPage({ user, onNavigate, batikPattern = 'kawung' }) {
         <div className="bg-white rounded-2xl p-6 border border-accent-border shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-base text-[#302820]">Aktivitas Pengguna Terbaru</h3>
-            {user?.role === 'admin' && (
+            {['admin', 'super_admin'].includes(user?.role) && (
               <button
                 onClick={() => onNavigate('log-aktivitas')}
                 className="text-xs font-bold cursor-pointer hover:opacity-70"

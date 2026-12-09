@@ -29,7 +29,10 @@ const CACHED_UI_SETTING_KEYS = [
   'ui_font_family',
   'ui_font_size',
   'ui_table_density',
-  'ui_sidebar_collapsed'
+  'ui_sidebar_collapsed',
+  'menu_status_json',
+  'app_logo_path',
+  'footer_extra_logos_json'
 ];
 
 function readCachedUiSettings() {
@@ -176,6 +179,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsExitPending, setSettingsExitPending] = useState(false);
   const [pageExitPending, setPageExitPending] = useState(false);
+  const [superBypassMenu, setSuperBypassMenu] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState('');
@@ -268,6 +272,7 @@ export default function App() {
 
   const navigateNow = useCallback((page, opts = {}) => {
     setActivePage(page);
+    setSuperBypassMenu(false);
     try {
       window.sessionStorage.setItem(ACTIVE_PAGE_KEY, page);
     } catch {}
@@ -466,9 +471,28 @@ export default function App() {
   }
 
   // Guard admin-only pages
-  const isAdmin = user.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user.role);
+  const isSuperAdmin = user.role === 'super_admin';
   const adminPages = ['backup-restore', 'log-aktivitas', 'manajemen-pengguna', 'pengaturan'];
   const currentPage = adminPages.includes(activePage) && !isAdmin ? 'dashboard' : activePage;
+
+  let menuStatusMap = {};
+  try {
+    menuStatusMap = JSON.parse(uiSettings.menu_status_json || '{}') || {};
+  } catch {
+    menuStatusMap = {};
+  }
+  let footerExtraLogos = [];
+  try {
+    const parsedLogos = JSON.parse(uiSettings.footer_extra_logos_json || '[]');
+    if (Array.isArray(parsedLogos)) footerExtraLogos = parsedLogos;
+  } catch {
+    footerExtraLogos = [];
+  }
+  const activeMenuState = menuStatusMap[currentPage] || 'active';
+  const isMenuBlocked =
+    (activeMenuState === 'maintenance' || activeMenuState === 'coming_soon') &&
+    !(isSuperAdmin && superBypassMenu);
 
   const renderPage = () => {
     switch (currentPage) {
@@ -513,7 +537,17 @@ export default function App() {
       case 'log-aktivitas':
         return <ActivityLogsPage />;
       case 'manajemen-pengguna':
-        return <UserManagementPage user={user} onUserChange={setUser} />;
+        return (
+          <UserManagementPage
+            user={user}
+            onUserChange={setUser}
+            onSwitchUser={(switchedUser) => {
+              setUser(switchedUser);
+              setActivePage('dashboard');
+              loadAndApplySettings();
+            }}
+          />
+        );
       case 'pengaturan':
         return (
           <SettingsPage
@@ -542,7 +576,8 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
         onLogout={handleLogout}
         batikPattern={uiSettings.ui_batik_pattern}
-        villageLogo={uiSettings.logo_path}
+        villageLogo={uiSettings.app_logo_path || uiSettings.logo_path}
+        menuStatusMap={menuStatusMap}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -554,13 +589,50 @@ export default function App() {
         />
 
         <main className="relative z-20 flex-1 p-4 lg:p-7">
-          <div className="relative z-10">{renderPage()}</div>
+          {isMenuBlocked ? (
+            <div className="relative min-h-[60vh]">
+              <div className="relative z-10 blur-sm pointer-events-none select-none opacity-60">
+                {renderPage()}
+              </div>
+              <div className="absolute inset-0 z-20 flex items-center justify-center p-4">
+                <div className="max-w-md w-full rounded-3xl border border-accent-border bg-white/95 backdrop-blur-md p-7 text-center shadow-2xl space-y-3">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
+                    <span className="material-symbols-outlined text-3xl">
+                      {activeMenuState === 'coming_soon' ? 'rocket_launch' : 'build_circle'}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-extrabold text-[#302820]">
+                    {activeMenuState === 'coming_soon'
+                      ? 'Menu Ini Akan Segera Rilis'
+                      : 'Menu Sedang Dalam Perbaikan'}
+                  </h2>
+                  <p className="text-xs text-accent-muted leading-relaxed">
+                    {activeMenuState === 'coming_soon'
+                      ? 'Fitur baru sedang disiapkan oleh tim pengembang dan akan segera hadir untuk Anda.'
+                      : 'Menu ini sedang dinonaktifkan sementara untuk perbaikan sistem. Silakan gunakan menu lain.'}
+                  </p>
+                  {isSuperAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setSuperBypassMenu(true)}
+                      className="mt-2 px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                    >
+                      Buka Menu (Mode Super Admin)
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="relative z-10">{renderPage()}</div>
+          )}
         </main>
 
         <AppFooter
           onNavigate={navigate}
           batikPattern={uiSettings.ui_batik_pattern}
-          villageLogo={uiSettings.logo_path}
+          villageLogo={uiSettings.app_logo_path || uiSettings.logo_path}
+          extraPartnerLogos={footerExtraLogos}
         />
       </div>
       <ConfirmDialog

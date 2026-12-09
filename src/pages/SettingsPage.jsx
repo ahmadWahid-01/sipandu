@@ -108,7 +108,8 @@ export function SettingsPage({
   const [degreeDropdownOpen, setDegreeDropdownOpen] = useState(false);
   const degreePickerRef = useRef(null);
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user?.role);
+  const isSuperAdmin = user?.role === 'super_admin';
   const signatureAreaHeight = Math.max(
     40,
     Math.min(180, Number(settings.signature_area_height) || 85)
@@ -151,10 +152,11 @@ export function SettingsPage({
           value={previewTemplateId}
           onChange={setPreviewTemplateId}
           ariaLabel="Pilih template untuk pratinjau pengaturan"
+          searchable
           placeholder={previewTemplates.length ? 'Pilih template' : 'Belum ada template'}
           options={previewTemplates.map((template) => ({
             value: String(template.id),
-            label: template.name
+            label: `[${template.code}] ${template.name}`
           }))}
         />
       </div>
@@ -295,19 +297,34 @@ export function SettingsPage({
       onDirtyChange?.(true);
       try {
         const res = await apiFetch(`/api/settings/upload/${type}`, { method: 'POST', body: fd });
-        const UPLOAD_KEY_MAP = {
-          logo: 'logo_path',
-          signature: 'signature_path',
-          stamp: 'stamp_path',
-          signature_sekdes: 'signature_sekdes_path',
-          stamp_sekdes: 'stamp_sekdes_path',
-          signature_applicant: 'signature_applicant_path'
-        };
-        const key = UPLOAD_KEY_MAP[type] || 'stamp_path';
-        const next = { ...settings, [key]: res.path };
-        setSettings(next);
-        onDirtyChange?.(settingsDiffer(next, savedSettings));
-        setMsg(`Gambar ${type} berhasil diunggah.`);
+        if (type === 'footer_logo') {
+          let currentLogos = [];
+          try {
+            currentLogos = JSON.parse(settings.footer_extra_logos_json || '[]');
+            if (!Array.isArray(currentLogos)) currentLogos = [];
+          } catch {
+            currentLogos = [];
+          }
+          const next = { ...settings, footer_extra_logos_json: JSON.stringify([...currentLogos, res.path]) };
+          setSettings(next);
+          onDirtyChange?.(settingsDiffer(next, savedSettings));
+          setMsg('Logo mitra footer berhasil ditambahkan.');
+        } else {
+          const UPLOAD_KEY_MAP = {
+            logo: 'logo_path',
+            app_logo: 'app_logo_path',
+            signature: 'signature_path',
+            stamp: 'stamp_path',
+            signature_sekdes: 'signature_sekdes_path',
+            stamp_sekdes: 'stamp_sekdes_path',
+            signature_applicant: 'signature_applicant_path'
+          };
+          const key = UPLOAD_KEY_MAP[type] || 'stamp_path';
+          const next = { ...settings, [key]: res.path };
+          setSettings(next);
+          onDirtyChange?.(settingsDiffer(next, savedSettings));
+          setMsg(`Gambar ${type} berhasil diunggah.`);
+        }
       } catch (err) {
         setError(err.message);
         onDirtyChange?.(settingsDiffer(settings, savedSettings));
@@ -360,7 +377,8 @@ export function SettingsPage({
     { id: 'kop', label: 'Logo & Kop Surat', icon: 'badge' },
     { id: 'ttd', label: 'Tanda Tangan & Stempel', icon: 'draw' },
     { id: 'tampilan', label: 'Pengaturan Tampilan', icon: 'palette' },
-    { id: 'tanggal', label: 'Pengaturan Tanggal', icon: 'event' }
+    { id: 'tanggal', label: 'Pengaturan Tanggal', icon: 'event' },
+    ...(isSuperAdmin ? [{ id: 'superadmin', label: 'Super Admin & Menu', icon: 'admin_panel_settings' }] : [])
   ];
 
   if (loading) {
@@ -447,6 +465,7 @@ export function SettingsPage({
                   <label className="block text-xs font-bold text-accent mb-1">Alamat Kantor Desa</label>
                   <input
                     type="text"
+                    autoComplete="off"
                     disabled={!isAdmin}
                     value={settings.office_address || ''}
                     onChange={(e) => updateField('office_address', e.target.value)}
@@ -1025,7 +1044,7 @@ export function SettingsPage({
                           src={settings.signature_sekdes_path}
                           alt="TTD Sekretaris Desa"
                           className="max-w-full max-h-24 object-contain"
-                          style={{ filter: getSignatureFilterStyle(settings.signature_effect) }}
+                          style={{ filter: getSignatureFilterStyle(settings.sekdes_signature_effect || settings.signature_effect) }}
                         />
                       ) : (
                         <span className="text-xs text-accent-muted italic">Belum diunggah</span>
@@ -1049,6 +1068,18 @@ export function SettingsPage({
                         </button>
                       </div>
                     )}
+                    <div className="max-w-xs">
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Efek &amp; Warna TTD Sekdes
+                      </label>
+                      <DropdownSelect
+                        disabled={!isAdmin}
+                        value={settings.sekdes_signature_effect || settings.signature_effect || 'original'}
+                        onChange={(value) => updateField('sekdes_signature_effect', value)}
+                        ariaLabel="Efek tanda tangan Sekretaris Desa"
+                        options={SIGNATURE_EFFECTS}
+                      />
+                    </div>
                     <div className="grid grid-cols-2 gap-2.5 max-w-xs">
                       <div>
                         <label className="block text-[11px] font-bold text-accent mb-1">
@@ -1087,7 +1118,7 @@ export function SettingsPage({
                           src={settings.stamp_sekdes_path}
                           alt="Stempel Sekdes"
                           className="max-w-24 max-h-24 object-contain"
-                          style={{ filter: getStampFilterStyle(settings.stamp_effect) }}
+                          style={{ filter: getStampFilterStyle(settings.sekdes_stamp_effect || settings.stamp_effect) }}
                         />
                       ) : (
                         <span className="text-xs text-accent-muted italic text-center">Pakai stempel desa</span>
@@ -1102,6 +1133,18 @@ export function SettingsPage({
                         Unggah Stempel Khusus Sekdes
                       </button>
                     )}
+                    <div className="max-w-xs">
+                      <label className="block text-[11px] font-bold text-accent mb-1">
+                        Efek &amp; Warna Stempel Sekdes
+                      </label>
+                      <DropdownSelect
+                        disabled={!isAdmin}
+                        value={settings.sekdes_stamp_effect || settings.stamp_effect || 'original'}
+                        onChange={(value) => updateField('sekdes_stamp_effect', value)}
+                        ariaLabel="Efek stempel Sekretaris Desa"
+                        options={STAMP_EFFECTS}
+                      />
+                    </div>
                     <div className="grid grid-cols-2 gap-2.5 max-w-xs">
                       <div>
                         <label className="block text-[11px] font-bold text-accent mb-1">
@@ -1151,7 +1194,7 @@ export function SettingsPage({
                         src={settings.signature_applicant_path}
                         alt="TTD Pengusul"
                         className="max-w-full max-h-20 object-contain"
-                        style={{ filter: getSignatureFilterStyle(settings.signature_effect) }}
+                        style={{ filter: getSignatureFilterStyle(settings.applicant_signature_effect || 'original') }}
                       />
                     ) : (
                       <span className="text-xs text-accent-muted italic">Belum diunggah</span>
@@ -1184,6 +1227,18 @@ export function SettingsPage({
                       )}
                     </div>
                   )}
+                </div>
+                <div className="max-w-xs">
+                  <label className="block text-[11px] font-bold text-accent mb-1">
+                    Efek &amp; Warna TTD Pengusul / Pemohon
+                  </label>
+                  <DropdownSelect
+                    disabled={!isAdmin}
+                    value={settings.applicant_signature_effect || 'original'}
+                    onChange={(value) => updateField('applicant_signature_effect', value)}
+                    ariaLabel="Efek tanda tangan pengusul"
+                    options={SIGNATURE_EFFECTS}
+                  />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-accent-border bg-accent-subtle p-3">
                   <div>
@@ -1401,9 +1456,10 @@ export function SettingsPage({
                     onChange={(value) => updateField('ui_font_size', value)}
                     ariaLabel="Ukuran font UI"
                     options={[
-                      { value: '20', label: 'Kecil (20px)' },
-                      { value: '22', label: 'Normal (22px)' },
-                      { value: '24', label: 'Besar (24px)' }
+                      { value: '17', label: 'Default / Rapi (17px)' },
+                      { value: '19', label: 'Sedang (19px)' },
+                      { value: '21', label: 'Besar (21px)' },
+                      { value: '23', label: 'Ekstra Besar (23px)' }
                     ]}
                   />
                 </div>
@@ -1655,6 +1711,139 @@ export function SettingsPage({
               </section>
             </div>
           )}
+
+          {activeTab === 'superadmin' && isSuperAdmin && (() => {
+            let menuStatus = {};
+            try {
+              menuStatus = JSON.parse(settings.menu_status_json || '{}') || {};
+            } catch {
+              menuStatus = {};
+            }
+            let extraFooterLogos = [];
+            try {
+              const parsed = JSON.parse(settings.footer_extra_logos_json || '[]');
+              if (Array.isArray(parsed)) extraFooterLogos = parsed;
+            } catch {
+              extraFooterLogos = [];
+            }
+            const updateMenuStatus = (menuId, statusVal) => {
+              const nextMap = { ...menuStatus, [menuId]: statusVal };
+              if (statusVal === 'active') delete nextMap[menuId];
+              updateField('menu_status_json', JSON.stringify(nextMap));
+            };
+            const menuList = [
+              { id: 'buat-surat', label: 'Buat Surat' },
+              { id: 'riwayat-surat', label: 'Riwayat Surat' },
+              { id: 'jenis-surat', label: 'Jenis Surat' },
+              { id: 'template-surat', label: 'Template Surat' },
+              { id: 'nomor-surat', label: 'Nomor Surat' },
+              { id: 'peta-wilayah', label: 'Peta Wilayah' },
+              { id: 'laporan', label: 'Laporan' },
+              { id: 'backup-restore', label: 'Backup & Restore' },
+              { id: 'log-aktivitas', label: 'Log Aktivitas' },
+              { id: 'manajemen-pengguna', label: 'Manajemen Pengguna' }
+            ];
+            return (
+              <div className="space-y-6">
+                <section className="rounded-2xl border border-accent-border bg-accent-subtle/40 p-5 space-y-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#302820]">Kontrol Status Menu (Super Admin)</h2>
+                    <p className="text-xs text-accent-muted mt-0.5">
+                      Nonaktifkan menu sementara untuk perbaikan atau tandai sebagai fitur segera rilis. Menu yang dinonaktifkan akan tampil buram (blur) bagi pengguna.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {menuList.map((m) => (
+                      <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-accent-border bg-white px-4 py-2.5">
+                        <span className="text-xs font-bold text-[#302820]">{m.label}</span>
+                        <select
+                          value={menuStatus[m.id] || 'active'}
+                          onChange={(e) => updateMenuStatus(m.id, e.target.value)}
+                          className="rounded-lg border border-accent-border bg-accent-subtle px-2.5 py-1 text-xs font-semibold text-[#302820] focus:outline-none focus:border-accent cursor-pointer"
+                        >
+                          <option value="active">Aktif (Normal)</option>
+                          <option value="maintenance">Sedang Perbaikan</option>
+                          <option value="coming_soon">Segera Rilis</option>
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-accent-border bg-white p-5 space-y-5">
+                  <div>
+                    <h3 className="text-base font-bold text-[#302820]">Kustomisasi Logo Aplikasi &amp; Footer Mitra</h3>
+                    <p className="text-xs text-accent-muted mt-0.5">
+                      Ubah logo aplikasi di Sidebar/Footer atau tambahkan logo mitra tambahan pada bagian Footer.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3 rounded-xl border border-accent-border bg-accent-subtle/40 p-4">
+                      <div className="text-xs font-bold text-accent">Logo Aplikasi (Sidebar &amp; Brand Footer)</div>
+                      <div className="w-24 h-24 rounded-xl border-2 border-dashed border-accent-border bg-white flex items-center justify-center overflow-hidden p-2">
+                        {settings.app_logo_path ? (
+                          <img src={settings.app_logo_path} alt="Logo Aplikasi" className="max-w-full max-h-full object-contain" />
+                        ) : (
+                          <span className="text-[11px] text-accent-muted text-center">Pakai Logo Desa</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleUpload('app_logo')}
+                          className="px-3.5 py-1.5 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                        >
+                          Ganti Logo Aplikasi
+                        </button>
+                        {settings.app_logo_path && (
+                          <button
+                            type="button"
+                            onClick={() => updateField('app_logo_path', '')}
+                            className="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
+                          >
+                            Reset Default
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl border border-accent-border bg-accent-subtle/40 p-4">
+                      <div className="text-xs font-bold text-accent">Logo Mitra Tambahan di Footer</div>
+                      <div className="flex flex-wrap gap-2 min-h-[5rem] items-center">
+                        {extraFooterLogos.length === 0 ? (
+                          <span className="text-xs text-accent-muted italic">Belum ada logo mitra tambahan.</span>
+                        ) : (
+                          extraFooterLogos.map((url, idx) => (
+                            <div key={`${url}-${idx}`} className="relative group w-16 h-16 rounded-lg border border-accent-border bg-white p-1 flex items-center justify-center">
+                              <img src={url} alt={`Mitra ${idx + 1}`} className="max-w-full max-h-full object-contain" />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const filtered = extraFooterLogos.filter((_, i) => i !== idx);
+                                  updateField('footer_extra_logos_json', JSON.stringify(filtered));
+                                }}
+                                className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer"
+                                title="Hapus logo"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleUpload('footer_logo')}
+                        className="px-3.5 py-1.5 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                      >
+                        + Tambah Logo Footer
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
         </div>
       </div>
 

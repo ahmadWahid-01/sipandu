@@ -19,10 +19,13 @@ const {
   getDefaultKeterangan,
   removeAutoKeteranganParagraph,
   resolveKeteranganValue,
-  appendAutoKeteranganRow
+  appendAutoKeteranganRow,
+  stripRegionPrefix
 } = require('../utils/letterFields');
 
 const router = express.Router();
+const DTSEN_DESCRIPTION =
+  'Telah melakukan pembaruan data sosial ekonomi keluarga dalam rangka penyusunan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui laman Cek DTSEN dengan informasi keluarga sebagai berikut:';
 
 function canAccessLetter(letter, user) {
   return user.role === 'admin' || Number(letter.user_id) === Number(user.id);
@@ -45,14 +48,18 @@ function getAllSettingsMap(db) {
   return map;
 }
 
-function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, extraFields = []) {
+function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, extraFields = [], templateCode = '') {
+  const isDtsen = templateCode === 'DTSEN';
   const purposeValue = getFieldValue(extraData, PURPOSE_FIELD_KEYS, COMMON_PURPOSE_KEY);
   const vars = {
     nama: citizenData.nama || '',
     nik: formatNik(citizenData.nik || ''),
     nomor_kk: citizenData.no_kk || '-',
-    tempat_lahir: citizenData.tempat_lahir || '',
-    tanggal_lahir: formatTanggalIndonesia(citizenData.tanggal_lahir) || citizenData.tanggal_lahir || '',
+    tempat_lahir: citizenData.tempat_lahir || (isDtsen ? '-' : ''),
+    tanggal_lahir:
+      formatTanggalIndonesia(citizenData.tanggal_lahir) ||
+      citizenData.tanggal_lahir ||
+      (isDtsen ? '-' : ''),
     jenis_kelamin: citizenData.jenis_kelamin || '',
     agama: citizenData.agama || '',
     status_perkawinan: citizenData.status_perkawinan || '',
@@ -62,6 +69,9 @@ function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, e
     desa: citizenData.desa || settingsMap.desa_short || 'Ngimbang',
     kecamatan: citizenData.kecamatan || settingsMap.kecamatan_short || 'Palang',
     kabupaten: citizenData.kabupaten || settingsMap.kabupaten_short || 'Tuban',
+    provinsi: settingsMap.provinsi || '',
+    kota: citizenData.kabupaten || settingsMap.kabupaten_short || 'Tuban',
+    kelurahan: citizenData.desa || settingsMap.desa_short || 'Ngimbang',
     kewarganegaraan: String(citizenData.kewarganegaraan || '').trim(),
     sekolah: citizenData.sekolah || '',
     jurusan_semester: citizenData.jurusan_semester || '',
@@ -78,6 +88,18 @@ function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, e
       vars[k] = v !== undefined && v !== null && String(v).trim() !== '' ? String(v) : '-';
     }
   }
+  vars.provinsi = extraData?.provinsi ?? vars.provinsi;
+  vars.kabupaten = extraData?.kabupaten ?? extraData?.kota ?? vars.kabupaten;
+  vars.kota = extraData?.kota ?? extraData?.kabupaten ?? vars.kota;
+  vars.kecamatan = extraData?.kecamatan ?? vars.kecamatan;
+  vars.desa = extraData?.desa ?? extraData?.kelurahan ?? vars.desa;
+  vars.kelurahan = extraData?.kelurahan ?? extraData?.desa ?? vars.kelurahan;
+  for (const key of ['provinsi', 'kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan']) {
+    vars[key] = stripRegionPrefix(vars[key]);
+  }
+  if (extraData?.tanggal_pemutakhiran) {
+    vars.tanggal_pemutakhiran = formatTanggalIndonesia(extraData.tanggal_pemutakhiran);
+  }
 
   vars[COMMON_PURPOSE_KEY] = purposeValue || '-';
   for (const key of PURPOSE_FIELD_KEYS) {
@@ -86,30 +108,36 @@ function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, e
 
   vars.nik = formatNik(vars.nik);
   const normalized = moveKeperluanToRows(bodyHtml, extraData || {});
-  const defaultKeterangan = getDefaultKeterangan(normalized.html, vars, extraFields);
-  const keterangan = resolveKeteranganValue(extraData, defaultKeterangan);
+  const defaultKeterangan = isDtsen
+    ? DTSEN_DESCRIPTION
+    : getDefaultKeterangan(normalized.html, vars, extraFields);
+  const resolvedKeterangan = resolveKeteranganValue(extraData, defaultKeterangan);
+  const keterangan =
+    isDtsen && resolvedKeterangan.replace(/\s+/g, ' ').trim() === DTSEN_DESCRIPTION
+      ? ''
+      : resolvedKeterangan;
   for (const key of NOTE_FIELD_KEYS) vars[key] = keterangan || '-';
   // Build optional HTML rows - only for fields that are conditionally shown
   const optRows = [];
-  if (vars.kewarganegaraan && !/\{\{\s*kewarganegaraan\s*\}\}/i.test(String(normalized.html))) {
+  if (!isDtsen && vars.kewarganegaraan && !/\{\{\s*kewarganegaraan\s*\}\}/i.test(String(normalized.html))) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Kewarganegaraan</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(vars.kewarganegaraan)}</td></tr>`);
   }
-  if (citizenData.sekolah && String(citizenData.sekolah).trim()) {
+  if (!isDtsen && citizenData.sekolah && String(citizenData.sekolah).trim()) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Sekolah</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(citizenData.sekolah)}</td></tr>`);
   }
-  if (citizenData.jurusan_semester && String(citizenData.jurusan_semester).trim()) {
+  if (!isDtsen && citizenData.jurusan_semester && String(citizenData.jurusan_semester).trim()) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Jurusan/Prodi/Semester</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(citizenData.jurusan_semester)}</td></tr>`);
   }
-  if (citizenData.nama_ayah && String(citizenData.nama_ayah).trim()) {
+  if (!isDtsen && citizenData.nama_ayah && String(citizenData.nama_ayah).trim()) {
     optRows.push(`<tr><td style="padding:3px 0; vertical-align:top;">Nama Ayah</td><td style="vertical-align:top;">:</td><td>${escapeHtml(citizenData.nama_ayah)}</td></tr>`);
   }
-  if (citizenData.nama_ibu && String(citizenData.nama_ibu).trim()) {
+  if (!isDtsen && citizenData.nama_ibu && String(citizenData.nama_ibu).trim()) {
     optRows.push(`<tr><td style="padding:3px 0; vertical-align:top;">Nama Ibu</td><td style="vertical-align:top;">:</td><td>${escapeHtml(citizenData.nama_ibu)}</td></tr>`);
   }
   optRows.push(...normalized.rows);
 
-  let templateHtml = removeAutoKeteranganParagraph(normalized.html, vars);
-  if (!vars.kewarganegaraan) {
+  let templateHtml = isDtsen ? normalized.html : removeAutoKeteranganParagraph(normalized.html, vars);
+  if (isDtsen || !vars.kewarganegaraan) {
     templateHtml = templateHtml.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) =>
       /\{\{\s*kewarganegaraan\s*\}\}/i.test(row) ? '' : row
     );
@@ -120,6 +148,12 @@ function renderLetterBody(bodyHtml, citizenData, extraData, meta, settingsMap, e
   });
   // Clean up accidental double "Desa Ngimbang Desa Ngimbang"
   output = output.replace(/Kepala Desa Ngimbang Desa Ngimbang/gi, 'Kepala Desa Ngimbang');
+  if (isDtsen) {
+    const note = String(keterangan || '').trim();
+    return note
+      ? `${output}<p style="margin:0 0 10px; text-align:left; white-space:pre-line;">${escapeHtml(note)}</p>`
+      : output;
+  }
   return appendAutoKeteranganRow(output, keterangan);
 }
 
@@ -382,7 +416,8 @@ router.post('/', requireAuth, (req, res) => {
       extra_data || {},
       { letter_number: letterNumber, tanggal_surat: publishedDateStr },
       settingsMap,
-      snapshot.extra_fields
+      snapshot.extra_fields,
+      snapshot.code
     );
 
     const insertRes = db
@@ -482,7 +517,8 @@ router.put('/:id', requireAuth, (req, res) => {
     newExtra,
     { letter_number: existing.letter_number, tanggal_surat: existing.published_date_str },
     settingsMap,
-    snapshot.extra_fields
+    snapshot.extra_fields,
+    snapshot.code
   );
 
   db.exec('BEGIN IMMEDIATE');
@@ -585,7 +621,8 @@ router.post('/:id/publish', requireAuth, (req, res) => {
       extraData,
       { letter_number: letterNumber, tanggal_surat: dateInfo.tanggalSurat },
       settingsMap,
-      snapshot.extra_fields
+      snapshot.extra_fields,
+      snapshot.code
     );
 
     db.prepare('UPDATE letter_sequences SET current_number = ?, updated_at = ? WHERE id = 1').run(seqNum, now);

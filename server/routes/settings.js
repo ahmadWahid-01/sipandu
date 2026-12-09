@@ -37,7 +37,7 @@ router.get('/public', (req, res) => {
   const rows = db.prepare(`
     SELECT key, value
     FROM settings
-    WHERE key IN ('ui_theme_accent', 'ui_batik_pattern', 'ui_login_batik_pattern', 'ui_font_family', 'ui_font_size')
+    WHERE key IN ('ui_theme_accent', 'ui_batik_pattern', 'ui_login_batik_pattern', 'ui_font_family', 'ui_font_size', 'menu_status_json', 'app_logo_path', 'footer_extra_logos_json')
   `).all();
   const settings = {};
   for (const row of rows) settings[row.key] = row.value;
@@ -125,7 +125,7 @@ router.put('/numbering', requireAuth, requireAdmin, (req, res) => {
 
 router.post('/upload/:type', requireAuth, requireAdmin, (req, res) => {
   const type = req.params.type;
-  const allowedTypes = ['logo', 'signature', 'stamp', 'signature_sekdes', 'stamp_sekdes', 'signature_applicant'];
+  const allowedTypes = ['logo', 'signature', 'stamp', 'signature_sekdes', 'stamp_sekdes', 'signature_applicant', 'app_logo', 'footer_logo'];
   if (!allowedTypes.includes(type)) {
     return res.status(400).json({ error: 'Tipe upload tidak valid.' });
   }

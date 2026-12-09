@@ -2,6 +2,12 @@ import React from 'react';
 import { KopSurat } from './KopSurat';
 import { SignatureBlock, DualSignatureBlock } from './SignatureBlock';
 
+function formatDtsenSignatureDate(dateStr) {
+  const match = String(dateStr || '').match(/^(.*?,\s*)(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  if (!match) return dateStr;
+  return `${match[1]}${match[2].padStart(2, '0')}-${match[3].toLocaleLowerCase('id')}-${match[4]}`;
+}
+
 export const LetterDocument = React.forwardRef(function LetterDocument(
   {
     settings = {},
@@ -31,6 +37,8 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
   const hideLetterNumber = isDtsen || Boolean(styleConfig.hideLetterNumber);
   const logoPosition = settings.kop_logo_position || styleConfig.logoPosition || 'left';
   const signatureAlign = styleConfig.signatureAlign || 'right';
+  const signatureDateStr =
+    templateCode === 'DTSEN' ? formatDtsenSignatureDate(dateStr) : dateStr;
   const contentRef = React.useRef(null);
   const [fitScale, setFitScale] = React.useState(1);
 
@@ -115,7 +123,7 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
       {isDtsen ? (
         <DualSignatureBlock
           settings={settings}
-          dateStr={dateStr}
+          dateStr={signatureDateStr}
           signatureMode={signatureMode}
           applicantName={applicantName}
           applicantSignature={applicantSignature}
@@ -123,7 +131,7 @@ export const LetterDocument = React.forwardRef(function LetterDocument(
       ) : (
         <SignatureBlock
           settings={settings}
-          dateStr={dateStr}
+          dateStr={signatureDateStr}
           signatureMode={signatureMode}
           alignment={signatureAlign}
         />

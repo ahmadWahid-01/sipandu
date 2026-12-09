@@ -31,7 +31,7 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
   const textareaRef = useRef(null);
   const { previewWrapRef, previewScale } = useA4PreviewScale();
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user?.role);
 
   const loadAll = async (keepId) => {
     const [tplRes, setRes] = await Promise.all([apiFetch('/api/templates'), apiFetch('/api/settings')]);
@@ -275,6 +275,7 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
           value={selectedId}
           onChange={handleSelect}
           ariaLabel="Pilih template surat"
+          searchable
           placeholder="Pilih template surat"
           options={templates.map((t) => ({
             value: String(t.id),
@@ -459,7 +460,7 @@ export function TemplatesPage({ user, initialTemplateId, onDirtyChange }) {
               <div className="text-xs font-bold text-accent uppercase tracking-wider mb-3">
                 Preview Langsung Template (Ukuran A4)
               </div>
-              <div className="overflow-y-auto overflow-x-hidden max-h-[calc(100vh-14rem)] rounded-xl border border-accent-border bg-neutral-200 p-3 flex justify-center">
+              <div className="overflow-x-hidden rounded-xl border border-accent-border bg-neutral-200 p-3 flex justify-center">
                 <div
                   style={{
                     width: `${Math.round(794 * previewScale)}px`,

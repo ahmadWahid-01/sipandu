@@ -26,7 +26,7 @@ export function LetterTypesPage({ user, onUseTemplate, onEditTemplate }) {
     title: ''
   });
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user?.role);
 
   const loadTemplates = () => {
     setLoading(true);

@@ -4,7 +4,8 @@ import { Modal } from '../components/Modal';
 import { DropdownSelect } from '../components/DropdownSelect';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
-export function UserManagementPage({ user, onUserChange }) {
+export function UserManagementPage({ user, onUserChange, onSwitchUser }) {
+  const isSuperAdmin = user?.role === 'super_admin';
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -186,12 +187,18 @@ export function UserManagementPage({ user, onUserChange }) {
                     <td className="py-3 px-4">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                          u.role === 'admin'
-                            ? 'bg-accent text-white'
-                            : 'bg-accent-soft text-accent'
+                          u.role === 'super_admin'
+                            ? 'bg-purple-700 text-white'
+                            : u.role === 'admin'
+                              ? 'bg-accent text-white'
+                              : 'bg-accent-soft text-accent'
                         }`}
                       >
-                        {u.role === 'admin' ? 'ADMINISTRATOR' : 'PERANGKAT DESA'}
+                        {u.role === 'super_admin'
+                          ? 'SUPER ADMIN'
+                          : u.role === 'admin'
+                            ? 'ADMINISTRATOR'
+                            : 'PERANGKAT DESA'}
                       </span>
                     </td>
                     <td className="py-3 px-4">
@@ -206,6 +213,22 @@ export function UserManagementPage({ user, onUserChange }) {
                     <td className="py-3 px-4 text-xs text-accent-muted">{u.last_login_at || 'Belum pernah login'}</td>
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex gap-1">
+                        {isSuperAdmin && u.id !== user?.id && Boolean(u.is_active) && (
+                          <button
+                            onClick={async () => {
+                              try {
+                                const res = await apiFetch(`/api/users/${u.id}/impersonate`, { method: 'POST' });
+                                if (res.user && onSwitchUser) onSwitchUser(res.user);
+                              } catch (err) {
+                                setError(err.message);
+                              }
+                            }}
+                            className="p-1.5 rounded-lg text-purple-700 hover:bg-purple-50 cursor-pointer"
+                            title="Ganti Akun (Masuk sebagai pengguna ini)"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
+                          </button>
+                        )}
                         <button
                           onClick={() => openEdit(u)}
                           className="p-1.5 rounded-lg text-accent-dark hover:bg-accent-soft cursor-pointer"
@@ -398,7 +421,8 @@ export function UserManagementPage({ user, onUserChange }) {
               ariaLabel="Role hak akses"
               options={[
                 { value: 'perangkat', label: 'Perangkat Desa (Akses Terbatas)' },
-                { value: 'admin', label: 'Administrator (Akses Penuh)' }
+                { value: 'admin', label: 'Administrator (Akses Penuh)' },
+                ...(isSuperAdmin ? [{ value: 'super_admin', label: 'Super Admin (Kontrol Penuh Sistem)' }] : [])
               ]}
             />
           </div>

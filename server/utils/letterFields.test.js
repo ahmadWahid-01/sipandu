@@ -7,7 +7,8 @@ const {
   getDefaultKeterangan,
   moveKeperluanToRows,
   removeAutoKeteranganParagraph,
-  resolveKeteranganValue
+  resolveKeteranganValue,
+  stripRegionPrefix
 } = require('./letterFields');
 
 test('keperluan and one manually entered keterangan appear in the identity table', () => {
@@ -126,4 +127,12 @@ test('formats only 16-digit NIK values for display', () => {
   assert.equal(formatNik('3523181205900001'), '35.2318.120590.0001');
   assert.equal(formatNik('352318120590001'), '352318120590001');
   assert.equal(formatNik(''), '');
+});
+
+test('removes administrative prefixes from region values', () => {
+  assert.equal(stripRegionPrefix('Kabupaten Tuban'), 'Tuban');
+  assert.equal(stripRegionPrefix('Kota Surabaya'), 'Surabaya');
+  assert.equal(stripRegionPrefix('Kec. Palang'), 'Palang');
+  assert.equal(stripRegionPrefix('Desa Ngimbang'), 'Ngimbang');
+  assert.equal(stripRegionPrefix('Jawa Timur'), 'Jawa Timur');
 });

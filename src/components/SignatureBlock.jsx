@@ -12,10 +12,11 @@ export const SIGNATURE_EFFECTS = [
 
 export const STAMP_EFFECTS = [
   { value: 'original', label: 'Asli (Tanpa Efek)' },
-  { value: 'stamp-blue', label: 'Tebal & Biru Stempel' },
-  { value: 'stamp-purple', label: 'Tebal & Ungu Stempel' },
-  { value: 'stamp-red', label: 'Tebal & Merah Stempel' },
-  { value: 'stamp-black', label: 'Tebal & Hitam Pekat' }
+  { value: 'stamp-blue', label: 'Biru Stempel' },
+  { value: 'stamp-sky', label: 'Biru Muda / Tinta' },
+  { value: 'stamp-purple', label: 'Ungu Stempel' },
+  { value: 'stamp-red', label: 'Merah Stempel' },
+  { value: 'stamp-black', label: 'Hitam Pekat' }
 ];
 
 export function getSignatureFilterStyle(effect = 'original') {
@@ -36,13 +37,15 @@ export function getSignatureFilterStyle(effect = 'original') {
 export function getStampFilterStyle(effect = 'original') {
   switch (effect) {
     case 'stamp-blue':
-      return 'grayscale(100%) brightness(0.6) contrast(2.2) sepia(100%) hue-rotate(190deg) saturate(4.5) drop-shadow(0.35px 0 0 #1d4ed8)';
+      return 'grayscale(100%) sepia(100%) hue-rotate(190deg) saturate(4.2)';
+    case 'stamp-sky':
+      return 'grayscale(100%) sepia(100%) hue-rotate(175deg) saturate(4.5)';
     case 'stamp-purple':
-      return 'grayscale(100%) brightness(0.58) contrast(2.2) sepia(100%) hue-rotate(245deg) saturate(4.2) drop-shadow(0.35px 0 0 #6d28d9)';
+      return 'grayscale(100%) sepia(100%) hue-rotate(245deg) saturate(4)';
     case 'stamp-red':
-      return 'grayscale(100%) brightness(0.6) contrast(2.2) sepia(100%) hue-rotate(315deg) saturate(4.8) drop-shadow(0.35px 0 0 #b91c1c)';
+      return 'grayscale(100%) sepia(100%) hue-rotate(315deg) saturate(4.5)';
     case 'stamp-black':
-      return 'grayscale(100%) brightness(0.45) contrast(3) drop-shadow(0.4px 0 0 #000)';
+      return 'grayscale(100%)';
     default:
       return 'none';
   }
@@ -59,6 +62,8 @@ export function resolveActiveSigner(settings = {}) {
       nip: settings.sekdes_nip || '',
       signaturePath: settings.signature_sekdes_path || settings.signature_path || '',
       stampPath: settings.stamp_sekdes_path || settings.stamp_path || '',
+      sigEffect: settings.sekdes_signature_effect || settings.signature_effect || 'original',
+      stampEffect: settings.sekdes_stamp_effect || settings.stamp_effect || 'original',
       sigOffsetX: clamp(Number(settings.sekdes_signature_offset_x || 0), -150, 150),
       sigOffsetY: clamp(Number(settings.sekdes_signature_offset_y || 0), -100, 100),
       stampOffsetX: clamp(Number(settings.sekdes_stamp_offset_x ?? settings.signature_stamp_horizontal_offset ?? -45), -150, 150),
@@ -74,6 +79,8 @@ export function resolveActiveSigner(settings = {}) {
     nip: settings.kades_nip || '',
     signaturePath: settings.signature_path || '',
     stampPath: settings.stamp_path || '',
+    sigEffect: settings.signature_effect || 'original',
+    stampEffect: settings.stamp_effect || 'original',
     sigOffsetX: clamp(Number(settings.signature_offset_x || 0), -150, 150),
     sigOffsetY: clamp(Number(settings.signature_offset_y || 0), -100, 100),
     stampOffsetX: clamp(Number(settings.signature_stamp_horizontal_offset ?? -45), -150, 150),
@@ -112,7 +119,7 @@ export function DualSignatureBlock({
         {/* Kiri: Mengetahui Kepala Desa / Sekretaris Desa */}
         <div className="text-center">
           <div>Mengetahui *),</div>
-          <div className="font-semibold">{signer.isSekdes ? signer.title : 'Kepala Desa/Lurah'}</div>
+          <div>{signer.isSekdes ? signer.title : 'Kepala Desa/Lurah'}</div>
           <div className="relative flex items-center justify-center my-1" style={{ height: `${signatureAreaHeight}px` }}>
             {isDigital && (
               <>
@@ -126,7 +133,7 @@ export function DualSignatureBlock({
                       width: `${stampSize}px`,
                       height: `${stampSize}px`,
                       transform: `translate(${stampOffsetX}px, ${stampOffsetY}px)`,
-                      filter: getStampFilterStyle(settings.stamp_effect)
+                      filter: getStampFilterStyle(signer.stampEffect)
                     }}
                   />
                 ) : null}
@@ -140,7 +147,7 @@ export function DualSignatureBlock({
                       maxHeight: `${signatureSize}px`,
                       maxWidth: `${Math.round(signatureSize * 2.2)}px`,
                       transform: `translate(${sigOffsetX}px, ${sigOffsetY}px)`,
-                      filter: getSignatureFilterStyle(settings.signature_effect)
+                      filter: getSignatureFilterStyle(signer.sigEffect)
                     }}
                   />
                 ) : (
@@ -157,7 +164,7 @@ export function DualSignatureBlock({
         {/* Kanan: Yang Mengusulkan */}
         <div className="text-center">
           <div className="whitespace-nowrap">{dateStr || 'Ngimbang, .......................'}</div>
-          <div className="font-semibold">yang mengusulkan</div>
+          <div>yang mengusulkan</div>
           <div className="relative flex items-center justify-center my-1" style={{ height: `${signatureAreaHeight}px` }}>
             {resolvedApplicantSig ? (
               <img
@@ -169,7 +176,7 @@ export function DualSignatureBlock({
                   maxHeight: `${appSigSize}px`,
                   maxWidth: `${Math.round(appSigSize * 2.2)}px`,
                   transform: `translate(${appSigOffsetX}px, ${appSigOffsetY}px)`,
-                  filter: getSignatureFilterStyle(settings.signature_effect)
+                  filter: getSignatureFilterStyle(settings.applicant_signature_effect || 'original')
                 }}
               />
             ) : null}
@@ -240,7 +247,7 @@ export function SignatureBlock({
                       right: `${Math.max(0, signatureMaxWidth / 2 - stampHorizontalOffset - stampSize / 2)}px`,
                       top: '50%',
                       transform: `translateY(calc(-50% + ${stampVerticalOffset}px))`,
-                      filter: getStampFilterStyle(settings.stamp_effect)
+                      filter: getStampFilterStyle(signer.stampEffect)
                     }}
                   />
                 ) : (
@@ -268,7 +275,7 @@ export function SignatureBlock({
                       maxHeight: `${signatureSize}px`,
                       maxWidth: `${signatureMaxWidth}px`,
                       transform: `translate(${sigOffsetX}px, calc(-50% + ${sigOffsetY}px))`,
-                      filter: getSignatureFilterStyle(settings.signature_effect)
+                      filter: getSignatureFilterStyle(signer.sigEffect)
                     }}
                   />
                 ) : (

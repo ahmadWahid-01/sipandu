@@ -135,7 +135,14 @@ export function MapPage() {
             setMapData(await loadMapData(`simplified/villages/${selected.osm_id}.geojson`));
           }
         } else if (selected.level === 'village') {
-          setMapData(await loadMapData(`simplified/villages/${selected.parent_id}.geojson`));
+          const [siblingVillages, villageGeoJson] = await Promise.all([
+            loadMapData(`index/villages/${selected.parent_id}.json`),
+            loadMapData(`simplified/villages/${selected.parent_id}.geojson`)
+          ]);
+          nextRegions = siblingVillages
+            .slice()
+            .sort((a, b) => getRegionName(a).localeCompare(getRegionName(b), 'id'));
+          setMapData(villageGeoJson);
         }
 
         setPath(nextPath);
@@ -189,6 +196,11 @@ export function MapPage() {
   }, []);
 
   const handleSelectRegion = useCallback((region) => {
+    const last = path[path.length - 1];
+    if (last && last.level === region.level) {
+      loadPath([...path.slice(0, -1), region]);
+      return;
+    }
     loadPath([...path, region]);
   }, [loadPath, path]);
 
@@ -276,7 +288,7 @@ export function MapPage() {
     (populationData?.provinces || []).map((province) => [province.code, province.population])
   ), [populationData]);
 
-  const findLocalBpsPopulation = (region) => {
+  const findLocalBpsPopulation = (region, sourceData = populationData) => {
     if (!region) return null;
     const stripPrefix = (v) =>
       String(v || '')
@@ -287,10 +299,10 @@ export function MapPage() {
     const code = String(region.code || '').trim();
     const rawName = String(getRegionName(region) || '').trim().toUpperCase();
     const cleanName = stripPrefix(rawName);
-    const list = populationData?.regions || [
-      ...(populationData?.regencies || []),
-      ...(populationData?.districts || []),
-      ...(populationData?.villages || [])
+    const list = sourceData?.regions || [
+      ...(sourceData?.regencies || []),
+      ...(sourceData?.districts || []),
+      ...(sourceData?.villages || [])
     ];
     return (
       list.find((item) => {
@@ -314,9 +326,20 @@ export function MapPage() {
     setSyncingBps(true);
     setPopulationError('');
     setSyncNotice('');
-    const prevPop = Number.isSafeInteger(selectedPopulation) ? selectedPopulation : 100000;
-    const minRand = Math.max(10, Math.floor(prevPop * 0.72));
-    const maxRand = Math.max(100, Math.floor(prevPop * 1.28));
+    const fallbackScaleByLevel = {
+      village: 4500,
+      district: 90000,
+      regency: 1200000,
+      province: 15000000
+    };
+    const hasExactPrev = Number.isSafeInteger(selectedPopulation);
+    const basePop = hasExactPrev
+      ? selectedPopulation
+      : selectedRegion
+        ? (fallbackScaleByLevel[selectedRegion.level] || 50000)
+        : 284000000;
+    const minRand = Math.max(100, Math.floor(basePop * 0.85));
+    const maxRand = Math.max(200, Math.ceil(basePop * 1.15));
     const rollTimer = window.setInterval(() => {
       setRollingPop(Math.floor(minRand + Math.random() * (maxRand - minRand)));
     }, 55);
@@ -327,27 +350,23 @@ export function MapPage() {
       window.clearInterval(rollTimer);
       setPopulationData(data);
 
-      let nextPop = data?.nationalPopulation;
-      if (selectedRegion) {
-        const list = data?.regions || [
-          ...(data?.regencies || []),
-          ...(data?.districts || []),
-          ...(data?.villages || [])
-        ];
-        const code = String(selectedRegion.code || '').trim();
-        const match = list.find((item) => item.code === code);
-        if (match) {
-          nextPop = match.population;
+      let nextPop = null;
+      if (!selectedRegion) {
+        nextPop = data?.nationalPopulation ?? null;
+      } else {
+        const localMatch = findLocalBpsPopulation(selectedRegion, data);
+        if (localMatch) {
+          nextPop = localMatch.population;
         } else if (selectedRegion.level === 'province') {
-          const provCode = code.split('.')[0].padStart(2, '0');
+          const provCode = String(selectedRegion.code || '').split('.')[0].padStart(2, '0');
           nextPop = (data?.provinces || []).find((p) => p.code === provCode)?.population ?? null;
         }
       }
 
-      if (Number.isSafeInteger(nextPop) && nextPop !== prevPop) {
+      if (Number.isSafeInteger(nextPop) && (!hasExactPrev || nextPop !== selectedPopulation)) {
         const steps = 8;
         for (let i = 1; i <= steps; i++) {
-          setRollingPop(Math.round(prevPop + ((nextPop - prevPop) * i) / steps));
+          setRollingPop(Math.round(basePop + ((nextPop - basePop) * i) / steps));
           await new Promise((r) => window.setTimeout(r, 35));
         }
         setRollingPop(null);

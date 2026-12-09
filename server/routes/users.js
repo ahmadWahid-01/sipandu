@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb } = require('../db');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin, requireSuperAdmin } = require('../middleware/auth');
 const { logActivity } = require('../utils/audit');
 const { getJakartaParts } = require('../utils/date');
 
@@ -32,7 +32,12 @@ router.post('/', requireAuth, requireAdmin, (req, res) => {
     return res.status(400).json({ error: `Username "${cleanUser}" sudah terdaftar.` });
   }
 
-  const userRole = role === 'admin' ? 'admin' : 'perangkat';
+  const userRole =
+    role === 'super_admin' && req.user.role === 'super_admin'
+      ? 'super_admin'
+      : role === 'admin'
+        ? 'admin'
+        : 'perangkat';
   const hash = bcrypt.hashSync(String(password), 10);
   const now = getJakartaParts(new Date()).isoDateTime;
 
@@ -75,6 +80,9 @@ router.put('/:id', requireAuth, requireAdmin, (req, res) => {
     return res.status(400).json({ error: `Username "${newUsername}" sudah terdaftar.` });
   }
 
+  if (existing.role === 'super_admin' && req.user.role !== 'super_admin') {
+    return res.status(403).json({ error: 'Hanya Super Admin yang dapat mengubah akun Super Admin.' });
+  }
   if (existing.id === req.user.id && is_active === false) {
     return res.status(400).json({ error: 'Anda tidak dapat menonaktifkan akun Anda sendiri.' });
   }
@@ -93,7 +101,14 @@ router.put('/:id', requireAuth, requireAdmin, (req, res) => {
     newHash = bcrypt.hashSync(String(password), 10);
   }
 
-  const newRole = role === 'admin' ? 'admin' : role === 'perangkat' ? 'perangkat' : existing.role;
+  const newRole =
+    role === 'super_admin' && req.user.role === 'super_admin'
+      ? 'super_admin'
+      : role === 'admin'
+        ? 'admin'
+        : role === 'perangkat'
+          ? 'perangkat'
+          : existing.role;
   const newActive = is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active;
 
   db.prepare(`
@@ -172,6 +187,27 @@ router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
     db.exec('ROLLBACK');
     res.status(500).json({ error: `Gagal menghapus akun: ${err.message}` });
   }
+});
+
+router.post('/:id/impersonate', requireAuth, requireSuperAdmin, (req, res) => {
+  const db = getDb();
+  const target = db.prepare('SELECT id, username, full_name, nip, jabatan, role, is_active FROM users WHERE id = ?').get(req.params.id);
+  if (!target) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
+  if (!target.is_active) {
+    return res.status(400).json({ error: 'Akun yang sedang diban/nonaktif tidak dapat digunakan untuk ganti akun.' });
+  }
+
+  db.prepare('UPDATE sessions SET user_id = ? WHERE id = ?').run(target.id, req.sessionId);
+  logActivity(db, {
+    userId: req.user.id,
+    userName: req.user.full_name,
+    userRole: req.user.role,
+    action: 'GANTI_AKUN',
+    description: `Super Admin beralih sesi ke akun @${target.username} (${target.role}).`,
+    ip: req.ip
+  });
+
+  res.json({ ok: true, user: target });
 });
 
 module.exports = router;

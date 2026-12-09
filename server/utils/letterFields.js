@@ -26,6 +26,12 @@ function formatNik(value) {
   return `${nik.slice(0, 2)}.${nik.slice(2, 6)}.${nik.slice(6, 12)}.${nik.slice(12)}`;
 }
 
+function stripRegionPrefix(value) {
+  return String(value || '')
+    .replace(/^(provinsi|kabupaten|kab\.?|kota|kecamatan|kec\.?|desa|kelurahan|kel\.?)\s+/i, '')
+    .trim();
+}
+
 function ensureOptionalRowsToken(html) {
   if (/\{\{\s*optional_rows\s*\}\}/i.test(html)) return html;
   let inserted = false;
@@ -188,6 +194,7 @@ module.exports = {
   hasPlaceholder,
   getFieldValue,
   formatNik,
+  stripRegionPrefix,
   moveKeperluanToRows,
   extractAutoKeterangan,
   getDefaultKeterangan,

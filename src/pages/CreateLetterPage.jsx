@@ -5,9 +5,12 @@ import { downloadAsWordDoc } from '../lib/wordExport';
 import { LetterDocument } from '../components/LetterDocument';
 import { BatikPattern } from '../components/BatikPattern';
 import { Modal } from '../components/Modal';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SignaturePadModal } from '../components/SignaturePadModal';
 import { DropdownSelect } from '../components/DropdownSelect';
+import { RegionPicker } from '../components/RegionPicker';
 import { useA4PreviewScale } from '../hooks/useA4PreviewScale';
+import { stripRegionPrefix } from '../lib/regionData';
 import {
   appendAutoKeteranganRow,
   COMMON_PURPOSE_KEY,
@@ -24,6 +27,54 @@ import {
 } from '../lib/letterFields';
 
 const CATEGORIES = ['Semua', 'Kependudukan', 'Sosial dan Ekonomi', 'Kesejahteraan Sosial', 'Pertanahan', 'Pengantar', 'Pemerintahan'];
+const REGION_FIELD_KEYS = new Set(['provinsi', 'kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan']);
+const IDENTITY_EXTRA_FIELD_KEYS = new Set([...REGION_FIELD_KEYS, 'dusun', 'dusun_rt_rw', 'rt_rw']);
+const DTSEN_DESCRIPTION =
+  'Telah melakukan pembaruan data sosial ekonomi keluarga dalam rangka penyusunan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui laman Cek DTSEN dengan informasi keluarga sebagai berikut:';
+
+function getTodayDateISO() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function getDateInputValue(value) {
+  const rawValue = String(value || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawValue)) return rawValue;
+
+  const match = rawValue.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  if (!match) return '';
+  const month = BULAN_ID.findIndex((name) => name.toLocaleLowerCase('id') === match[2].toLocaleLowerCase('id'));
+  if (month < 0) return '';
+  return `${match[3]}-${String(month + 1).padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+}
+
+function getDtsenLocalAddress(citizen) {
+  const sourceAddress = String(citizen.alamat || '').trim();
+  if (!sourceAddress && (!citizen.rt_rw || citizen.rt_rw === EMPTY_CITIZEN.rt_rw)) return '';
+
+  const address = sourceAddress
+    .replace(/\b(?:jalan|jln|jl|gang|gg|lorong)\b\.?[^,;]*/gi, '')
+    .replace(/\b(?:desa|kelurahan|kecamatan|kabupaten|kota|provinsi)\b[^,;]*/gi, '')
+    .replace(/^[,/;\s]+/, '')
+    .replace(/[,/;\s-]+$/, '')
+    .trim();
+  const rtRwParts = String(citizen.rt_rw || '').match(/\d+/g) || [];
+  const hasCombinedRtRw = /\bRT\s*\/\s*RW\b/i.test(address);
+  const hasRt = hasCombinedRtRw || /\bRT\s*\d+/i.test(address);
+  const hasRw = hasCombinedRtRw || /\bRW\s*\d+/i.test(address);
+  const missingRtRw = [];
+
+  if (!hasRt && rtRwParts[0]) missingRtRw.push(`RT ${rtRwParts[0]}`);
+  if (!hasRw && rtRwParts[1]) missingRtRw.push(`RW ${rtRwParts[1]}`);
+
+  return [address, ...missingRtRw].filter(Boolean).join(' / ');
+}
 
 const EMPTY_CITIZEN = {
   nik: '',
@@ -47,14 +98,27 @@ const EMPTY_CITIZEN = {
   nama_ibu: ''
 };
 
-function renderPreviewHtml(bodyHtml, citizen, extra, settings, letterNumber, dateStr, extraFields = []) {
+function renderPreviewHtml(
+  bodyHtml,
+  citizen,
+  extra,
+  settings,
+  letterNumber,
+  dateStr,
+  extraFields = [],
+  templateCode = ''
+) {
   if (!bodyHtml) return '';
+  const isDtsen = templateCode === 'DTSEN';
   const vars = {
     nama: citizen.nama || '....................',
     nik: formatNik(citizen.nik || '....................'),
     nomor_kk: citizen.no_kk || '-',
-    tempat_lahir: citizen.tempat_lahir || '..........',
-    tanggal_lahir: formatTanggalIndonesia(citizen.tanggal_lahir) || '..........',
+    tempat_lahir: citizen.tempat_lahir || (isDtsen ? '-' : '..........'),
+    tanggal_lahir:
+      formatTanggalIndonesia(citizen.tanggal_lahir) ||
+      citizen.tanggal_lahir ||
+      (isDtsen ? '-' : '..........'),
     jenis_kelamin: citizen.jenis_kelamin || '-',
     agama: citizen.agama || '-',
     status_perkawinan: citizen.status_perkawinan || '-',
@@ -64,6 +128,9 @@ function renderPreviewHtml(bodyHtml, citizen, extra, settings, letterNumber, dat
     desa: citizen.desa || settings.desa_short || 'Ngimbang',
     kecamatan: citizen.kecamatan || settings.kecamatan_short || 'Palang',
     kabupaten: citizen.kabupaten || settings.kabupaten_short || 'Tuban',
+    provinsi: settings.provinsi || '',
+    kota: citizen.kabupaten || settings.kabupaten_short || 'Tuban',
+    kelurahan: citizen.desa || settings.desa_short || 'Ngimbang',
     kewarganegaraan: String(citizen.kewarganegaraan || '').trim(),
     sekolah: citizen.sekolah || '',
     jurusan_semester: citizen.jurusan_semester || '',
@@ -79,6 +146,21 @@ function renderPreviewHtml(bodyHtml, citizen, extra, settings, letterNumber, dat
   for (const [k, v] of Object.entries(extra || {})) {
     vars[k] = v && String(v).trim() ? String(v) : '-';
   }
+  vars.provinsi = extra?.provinsi ?? vars.provinsi;
+  vars.kabupaten = extra?.kabupaten ?? extra?.kota ?? vars.kabupaten;
+  vars.kota = extra?.kota ?? extra?.kabupaten ?? vars.kota;
+  vars.kecamatan = extra?.kecamatan ?? vars.kecamatan;
+  vars.desa = extra?.desa ?? extra?.kelurahan ?? vars.desa;
+  vars.kelurahan = extra?.kelurahan ?? extra?.desa ?? vars.kelurahan;
+  for (const key of ['provinsi', 'kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan']) {
+    vars[key] = stripRegionPrefix(vars[key]);
+  }
+  if (extra?.tanggal_pemutakhiran) {
+    vars.tanggal_pemutakhiran = formatTanggalIndonesia(extra.tanggal_pemutakhiran);
+  }
+  if (extra?.tanggal_pemutakhiran) {
+    vars.tanggal_pemutakhiran = formatTanggalIndonesia(extra.tanggal_pemutakhiran);
+  }
 
   vars[COMMON_PURPOSE_KEY] = purposeValue || '-';
   for (const key of PURPOSE_FIELD_KEYS) {
@@ -86,34 +168,41 @@ function renderPreviewHtml(bodyHtml, citizen, extra, settings, letterNumber, dat
   }
   vars.nik = formatNik(vars.nik);
   const normalized = moveKeperluanToRows(bodyHtml, extra);
-  const defaultKeterangan = getDefaultKeterangan(normalized.html, vars, extraFields);
-  const keterangan = resolveKeteranganValue(extra, defaultKeterangan);
+  const defaultKeterangan = isDtsen
+    ? DTSEN_DESCRIPTION
+    : getDefaultKeterangan(normalized.html, vars, extraFields);
+  const resolvedKeterangan = resolveKeteranganValue(extra, defaultKeterangan);
+  const keterangan =
+    isDtsen && resolvedKeterangan.replace(/\s+/g, ' ').trim() === DTSEN_DESCRIPTION
+      ? ''
+      : resolvedKeterangan;
   for (const key of NOTE_FIELD_KEYS) vars[key] = keterangan || '-';
   const optRows = [];
   const hasNationalityPlaceholder = /\{\{\s*kewarganegaraan\s*\}\}/i.test(String(normalized.html));
   if (
+    !isDtsen &&
     vars.kewarganegaraan &&
     !hasNationalityPlaceholder &&
     /\{\{\s*optional_rows\s*\}\}/i.test(String(normalized.html))
   ) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Kewarganegaraan</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(vars.kewarganegaraan)}</td></tr>`);
   }
-  if (citizen.sekolah && String(citizen.sekolah).trim()) {
+  if (!isDtsen && citizen.sekolah && String(citizen.sekolah).trim()) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Sekolah</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(citizen.sekolah)}</td></tr>`);
   }
-  if (citizen.jurusan_semester && String(citizen.jurusan_semester).trim()) {
+  if (!isDtsen && citizen.jurusan_semester && String(citizen.jurusan_semester).trim()) {
     optRows.push(`<tr><td style="width:190px; padding:3px 0; vertical-align:top;">Jurusan/Prodi/Semester</td><td style="width:16px; vertical-align:top;">:</td><td>${escapeHtml(citizen.jurusan_semester)}</td></tr>`);
   }
-  if (citizen.nama_ayah && String(citizen.nama_ayah).trim()) {
+  if (!isDtsen && citizen.nama_ayah && String(citizen.nama_ayah).trim()) {
     optRows.push(`<tr><td style="padding:3px 0; vertical-align:top;">Nama Ayah</td><td style="vertical-align:top;">:</td><td>${escapeHtml(citizen.nama_ayah)}</td></tr>`);
   }
-  if (citizen.nama_ibu && String(citizen.nama_ibu).trim()) {
+  if (!isDtsen && citizen.nama_ibu && String(citizen.nama_ibu).trim()) {
     optRows.push(`<tr><td style="padding:3px 0; vertical-align:top;">Nama Ibu</td><td style="vertical-align:top;">:</td><td>${escapeHtml(citizen.nama_ibu)}</td></tr>`);
   }
   optRows.push(...normalized.rows);
 
-  let templateHtml = removeAutoKeteranganParagraph(normalized.html, vars);
-  if (!vars.kewarganegaraan) {
+  let templateHtml = isDtsen ? normalized.html : removeAutoKeteranganParagraph(normalized.html, vars);
+  if (isDtsen || !vars.kewarganegaraan) {
     templateHtml = templateHtml.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) =>
       /\{\{\s*kewarganegaraan\s*\}\}/i.test(row) ? '' : row
     );
@@ -125,6 +214,12 @@ function renderPreviewHtml(bodyHtml, citizen, extra, settings, letterNumber, dat
     return escapeHtml(val);
   });
   output = output.replace(/Kepala Desa Ngimbang Desa Ngimbang/gi, 'Kepala Desa Ngimbang');
+  if (isDtsen) {
+    const note = String(keterangan || '').trim();
+    return note
+      ? `${output}<p style="margin:0 0 10px; text-align:left; white-space:pre-line;">${escapeHtml(note)}</p>`
+      : output;
+  }
   return appendAutoKeteranganRow(output, keterangan);
 }
 
@@ -195,7 +290,15 @@ export function CreateLetterPage({
         setSelectedTemplateId(String(l.template_id));
         const cData = { ...EMPTY_CITIZEN, ...(l.citizen_data || {}) };
         setCitizen(cData);
-        setExtraData(l.extra_data || {});
+        const lExtraData = { ...(l.extra_data || {}) };
+        if (l.template_snapshot?.code === 'DTSEN') {
+          lExtraData.tanggal_pemutakhiran =
+            getDateInputValue(lExtraData.tanggal_pemutakhiran) || getTodayDateISO();
+          if (!String(lExtraData.keterangan || '').trim()) {
+            lExtraData.keterangan = DTSEN_DESCRIPTION;
+          }
+        }
+        setExtraData(lExtraData);
         setSignatureMode(l.signature_mode || 'basah');
       })
       .catch((err) => setError(err.message));
@@ -214,10 +317,58 @@ export function CreateLetterPage({
     () => templates.find((t) => String(t.id) === String(selectedTemplateId)) || null,
     [templates, selectedTemplateId]
   );
+  const isDtsen = activeTemplate?.code === 'DTSEN';
+  useEffect(() => {
+    if (!isDtsen || editingLetter) return;
+    setExtraData((current) =>
+      current.tanggal_pemutakhiran
+        ? current
+        : { ...current, tanggal_pemutakhiran: getTodayDateISO() }
+    );
+  }, [isDtsen, editingLetter]);
+
+  const templateBodyHtml = editingLetter?.template_snapshot?.body_html || activeTemplate?.body_html || '';
+  const savedExtraFields =
+    editingLetter?.template_snapshot?.extra_fields || activeTemplate?.extra_fields || [];
+  const templateExtraFields = isDtsen
+    ? savedExtraFields.map((field) =>
+        field.name === 'tanggal_pemutakhiran' ? { ...field, type: 'date' } : field
+      )
+    : savedExtraFields;
+  const templateFieldNames = new Set(templateExtraFields.map((field) => field.name));
+  const identityExtraFields = templateExtraFields.filter((field) =>
+    IDENTITY_EXTRA_FIELD_KEYS.has(String(field.name || '').toLowerCase())
+  );
+  const hasRegionFields = [...REGION_FIELD_KEYS].some(
+    (key) => templateFieldNames.has(key) || hasPlaceholder(templateBodyHtml, key)
+  );
+  const regionValues = {
+    provinsi: extraData.provinsi ?? settings.provinsi ?? '',
+    kabupaten: extraData.kabupaten ?? extraData.kota ?? citizen.kabupaten ?? '',
+    kota: extraData.kota ?? extraData.kabupaten ?? citizen.kabupaten ?? '',
+    kecamatan: extraData.kecamatan ?? citizen.kecamatan ?? '',
+    desa: extraData.desa ?? extraData.kelurahan ?? citizen.desa ?? '',
+    kelurahan: extraData.kelurahan ?? extraData.desa ?? citizen.desa ?? ''
+  };
+  const regionFieldIds = {
+    provinsi: templateFieldNames.has('provinsi') ? 'extra-provinsi' : '',
+    kabupaten: templateFieldNames.has('kabupaten')
+      ? 'extra-kabupaten'
+      : templateFieldNames.has('kota')
+        ? 'extra-kota'
+        : '',
+    kecamatan: templateFieldNames.has('kecamatan') ? 'extra-kecamatan' : '',
+    desa: templateFieldNames.has('desa')
+      ? 'extra-desa'
+      : templateFieldNames.has('kelurahan')
+        ? 'extra-kelurahan'
+        : ''
+  };
   const hasPurposeExtraField = Boolean(
     activeTemplate?.extra_fields?.some((field) => PURPOSE_FIELD_KEYS.includes(field.name))
   );
   const defaultKeterangan = useMemo(() => {
+    if (activeTemplate?.code === 'DTSEN') return DTSEN_DESCRIPTION;
     const bodyHtml = editingLetter?.template_snapshot?.body_html || activeTemplate?.body_html || '';
     const vars = {
       ...citizen,
@@ -226,13 +377,15 @@ export function CreateLetterPage({
       desa: citizen.desa || settings.desa_short || 'Ngimbang',
       kecamatan: citizen.kecamatan || settings.kecamatan_short || 'Palang',
       kabupaten: citizen.kabupaten || settings.kabupaten_short || 'Tuban',
+      provinsi: settings.provinsi || '',
       nama_kepala_desa: settings.kades_name || 'YAYIK ACHMAD WIJAYA',
       jabatan_kepala_desa: settings.kades_title || 'Kepala Desa Ngimbang',
       ...extraData
     };
     return getDefaultKeterangan(bodyHtml, vars, activeTemplate?.extra_fields || []);
   }, [activeTemplate, editingLetter, citizen, extraData, settings]);
-  const keteranganValue = resolveKeteranganValue(extraData, defaultKeterangan);
+  const resolvedKeteranganValue = resolveKeteranganValue(extraData, defaultKeterangan);
+  const keteranganValue = resolvedKeteranganValue;
 
   const previewDateStr = useMemo(() => {
     if (editingLetter?.published_date_str) return editingLetter.published_date_str;
@@ -257,9 +410,55 @@ export function CreateLetterPage({
       settings,
       editingLetter?.letter_number || 'Otomatis saat diterbitkan',
       previewDateStr,
-      editingLetter?.template_snapshot?.extra_fields || activeTemplate?.extra_fields || []
+      editingLetter?.template_snapshot?.extra_fields || activeTemplate?.extra_fields || [],
+      activeTemplate?.code || ''
     );
   }, [activeTemplate, editingLetter, citizen, extraData, settings, previewDateStr]);
+
+  const handleRegionChange = (nextRegionValues) => {
+    setExtraData((current) => ({ ...current, ...nextRegionValues }));
+    setCitizen((current) => ({
+      ...current,
+      ...(Object.prototype.hasOwnProperty.call(nextRegionValues, 'kabupaten')
+        ? { kabupaten: nextRegionValues.kabupaten }
+        : Object.prototype.hasOwnProperty.call(nextRegionValues, 'kota')
+          ? { kabupaten: nextRegionValues.kota }
+          : {}),
+      ...(Object.prototype.hasOwnProperty.call(nextRegionValues, 'kecamatan')
+        ? { kecamatan: nextRegionValues.kecamatan }
+        : {}),
+      ...(Object.prototype.hasOwnProperty.call(nextRegionValues, 'desa')
+        ? { desa: nextRegionValues.desa }
+        : Object.prototype.hasOwnProperty.call(nextRegionValues, 'kelurahan')
+          ? { desa: nextRegionValues.kelurahan }
+          : {})
+    }));
+  };
+
+  const copyAddressToDtsen = () => {
+    const kabupaten = stripRegionPrefix(citizen.kabupaten || regionValues.kabupaten);
+    const desa = stripRegionPrefix(citizen.desa || regionValues.desa);
+    handleRegionChange({
+      provinsi: stripRegionPrefix(settings.provinsi || regionValues.provinsi),
+      kabupaten,
+      kota: kabupaten,
+      kecamatan: stripRegionPrefix(citizen.kecamatan || regionValues.kecamatan),
+      desa,
+      kelurahan: desa,
+      dusun: getDtsenLocalAddress(citizen)
+    });
+    setInvalidField('');
+    setError('');
+  };
+
+  const handleDatePartChange = (fieldName, partIndex, value) => {
+    const parts = (getDateInputValue(extraData[fieldName]) || getTodayDateISO()).split('-');
+    parts[partIndex] = String(value).padStart(2, '0');
+    const lastDay = new Date(Number(parts[0]), Number(parts[1]), 0).getDate();
+    parts[2] = String(Math.min(Number(parts[2]), lastDay)).padStart(2, '0');
+    setExtraData({ ...extraData, [fieldName]: parts.join('-') });
+    if (invalidField === `extra-${fieldName}`) setInvalidField('');
+  };
 
   const handleSearchCitizen = async (q) => {
     setCitizenQuery(q);
@@ -294,7 +493,9 @@ export function CreateLetterPage({
     if (!citizen.nama.trim()) return { field: 'input-nama', msg: 'Kolom Nama Lengkap belum diisi! Silakan isi nama sesuai KTP/KK.' };
     for (const f of activeTemplate.extra_fields || []) {
       if (NOTE_FIELD_KEYS.includes(f.name)) continue;
-      if (f.required && !String(extraData[f.name] || '').trim()) {
+      const locationValue = REGION_FIELD_KEYS.has(f.name) ? regionValues[f.name] : undefined;
+      const fieldValue = locationValue ?? extraData[f.name];
+      if (f.required && !String(fieldValue || '').trim()) {
         return { field: `extra-${f.name}`, msg: `Kolom "${f.label}" wajib diisi.` };
       }
     }
@@ -393,6 +594,7 @@ export function CreateLetterPage({
   const [scanFilter, setScanFilter] = useState('magic');
   const [scanPreviewActive, setScanPreviewActive] = useState(false);
   const [pengusulPadOpen, setPengusulPadOpen] = useState(false);
+  const [downloadConfirm, setDownloadConfirm] = useState(null);
 
   const getTodayFormattedIndonesia = () => {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -456,6 +658,21 @@ export function CreateLetterPage({
     setError('');
     setInvalidField('');
     if (onDoneEdit) onDoneEdit();
+  };
+
+  const handleResetFormData = () => {
+    setCitizen({ ...EMPTY_CITIZEN });
+    setExtraData(
+      isDtsen ? { tanggal_pemutakhiran: getTodayDateISO() } : {}
+    );
+    setCitizenQuery('');
+    setCitizenResults([]);
+    setShowCitizenDropdown(false);
+    setShowOptional(false);
+    setSignatureMode('basah');
+    setRevisionNote('');
+    setError('');
+    setInvalidField('');
   };
 
   const inputClass = (id) =>
@@ -624,44 +841,58 @@ export function CreateLetterPage({
               </div>
 
               {/* Autocomplete Search from Past Records */}
-              <div className="relative w-full sm:w-64">
-                <input
-                  type="text"
-                  autoComplete="off"
-                  value={citizenQuery}
-                  onFocus={() => handleSearchCitizen(citizenQuery)}
-                  onChange={(e) => handleSearchCitizen(e.target.value)}
-                  placeholder="Cari NIK / Nama terdahulu..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-accent-border bg-accent-subtle text-xs focus:outline-none focus:border-accent"
-                />
-                <span className="material-symbols-outlined text-[16px] text-accent-dark absolute left-3 top-1/2 -translate-y-1/2">
-                  person_search
-                </span>
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <div className="relative w-full sm:w-64">
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    value={citizenQuery}
+                    onFocus={() => handleSearchCitizen(citizenQuery)}
+                    onChange={(e) => handleSearchCitizen(e.target.value)}
+                    placeholder="Cari NIK / Nama terdahulu..."
+                    className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-accent-border bg-accent-subtle text-xs focus:outline-none focus:border-accent"
+                  />
+                  <span className="material-symbols-outlined text-[16px] text-accent-dark absolute left-3 top-1/2 -translate-y-1/2">
+                    person_search
+                  </span>
 
-                {showCitizenDropdown && citizenResults.length > 0 && (
-                  <div className="absolute right-0 mt-1 w-80 bg-white border border-accent-border rounded-xl shadow-xl z-30 max-h-60 overflow-y-auto">
-                    <div className="px-3 py-1.5 bg-accent-subtle text-[11px] font-bold text-accent-dark flex justify-between items-center">
-                      <span>Pilih Data Terdahulu</span>
-                      <button
-                        type="button"
-                        onClick={() => setShowCitizenDropdown(false)}
-                        className="text-xs underline cursor-pointer"
-                      >
-                        Tutup
-                      </button>
+                  {showCitizenDropdown && citizenResults.length > 0 && (
+                    <div className="absolute right-0 mt-1 w-80 bg-white border border-accent-border rounded-xl shadow-xl z-30 max-h-60 overflow-y-auto">
+                      <div className="px-3 py-1.5 bg-accent-subtle text-[11px] font-bold text-accent-dark flex justify-between items-center">
+                        <span>Pilih Data Terdahulu</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCitizenDropdown(false)}
+                          className="text-xs underline cursor-pointer"
+                        >
+                          Tutup
+                        </button>
+                      </div>
+                      {citizenResults.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => selectCitizen(c)}
+                          className="w-full text-left px-3 py-2 hover:bg-accent-soft border-t border-accent-border cursor-pointer"
+                        >
+                          <div className="text-xs font-bold text-[#302820]">{c.nama}</div>
+                          <div className="text-[11px] font-mono-code text-accent-dark">NIK: {c.nik}</div>
+                        </button>
+                      ))}
                     </div>
-                    {citizenResults.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => selectCitizen(c)}
-                        className="w-full text-left px-3 py-2 hover:bg-accent-soft border-t border-accent-border cursor-pointer"
-                      >
-                        <div className="text-xs font-bold text-[#302820]">{c.nama}</div>
-                        <div className="text-[11px] font-mono-code text-accent-dark">NIK: {c.nik}</div>
-                      </button>
-                    ))}
-                  </div>
+                  )}
+                </div>
+                {!editingLetter && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={handleResetFormData}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-accent-border bg-white px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent-soft cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                    title="Kosongkan data formulir"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">restart_alt</span>
+                    Reset
+                  </button>
                 )}
               </div>
             </div>
@@ -777,26 +1008,84 @@ export function CreateLetterPage({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-accent-dark mb-1">Alamat (Dusun / Jalan)</label>
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-accent-dark">
+                    {isDtsen ? 'Alamat Lengkap' : 'Alamat (Dusun / Jalan)'}
+                  </label>
+                  {isDtsen && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={copyAddressToDtsen}
+                      className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-white px-2.5 py-1 text-[11px] font-bold text-accent hover:bg-accent-soft cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                      title="Salin wilayah dan Dusun/RT/RW ke Alamat Domisili tanpa Jalan atau Gang"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">content_copy</span>
+                      Sama dengan Alamat Lengkap
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
+                  autoComplete="off"
                   value={citizen.alamat}
                   onChange={(e) => setCitizen({ ...citizen, alamat: e.target.value })}
                   placeholder="Contoh: Dusun Krajan"
                   className="w-full px-3.5 py-2 rounded-xl border border-accent-border text-sm focus:outline-none focus:border-accent"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-accent-dark mb-1">RT / RW</label>
-                <input
-                  type="text"
-                  value={citizen.rt_rw}
-                  onChange={(e) => setCitizen({ ...citizen, rt_rw: e.target.value })}
-                  placeholder="001/001"
-                  className="w-full px-3.5 py-2 rounded-xl border border-accent-border text-sm focus:outline-none focus:border-accent"
+              {!isDtsen && (
+                <div>
+                  <label className="block text-xs font-semibold text-accent-dark mb-1">RT / RW</label>
+                  <input
+                    type="text"
+                    value={citizen.rt_rw}
+                    onChange={(e) => setCitizen({ ...citizen, rt_rw: e.target.value })}
+                    placeholder="001/001"
+                    className="w-full px-3.5 py-2 rounded-xl border border-accent-border text-sm focus:outline-none focus:border-accent"
+                  />
+                </div>
+              )}
+            </div>
+
+            {hasRegionFields && (
+              <div className="pt-3 border-t border-accent-border space-y-3">
+                <h3 className="text-xs font-bold text-accent-dark">Alamat Domisili</h3>
+                <RegionPicker
+                  values={regionValues}
+                  fieldIds={regionFieldIds}
+                  invalidField={invalidField}
+                  onChange={(values) => {
+                    handleRegionChange(values);
+                    setInvalidField('');
+                  }}
                 />
               </div>
-            </div>
+            )}
+
+            {identityExtraFields
+              .filter((field) => !REGION_FIELD_KEYS.has(String(field.name || '').toLowerCase()))
+              .map((field) => {
+                const fieldId = `extra-${field.name}`;
+                return (
+                  <div key={field.name}>
+                    <label className="block text-xs font-semibold text-accent-dark mb-1">
+                      {field.label} {field.required && <span className="text-red-600">*</span>}
+                    </label>
+                    <input
+                      id={fieldId}
+                      type={field.type === 'number' ? 'number' : 'text'}
+                      value={extraData[field.name] || ''}
+                      onChange={(event) => {
+                        setExtraData({ ...extraData, [field.name]: event.target.value });
+                        if (invalidField === fieldId) setInvalidField('');
+                      }}
+                      placeholder={field.placeholder || ''}
+                      className={inputClass(fieldId)}
+                    />
+                  </div>
+                );
+              })}
 
             {/* Optional Extra Citizen Details Toggle */}
             <div className="pt-3 border-t border-accent-border">
@@ -811,36 +1100,40 @@ export function CreateLetterPage({
                 <span>
                   {showOptional
                     ? 'Sembunyikan Data Tambahan Opsional'
-                    : 'Tambah Data Opsional (Kewarganegaraan, Sekolah/Prodi, Nama Ayah/Ibu)'}
+                    : isDtsen
+                      ? 'Tambah Data Opsional (Sekolah/Prodi, Nama Ayah/Ibu)'
+                      : 'Tambah Data Opsional (Kewarganegaraan, Sekolah/Prodi, Nama Ayah/Ibu)'}
                 </span>
               </button>
 
               {showOptional && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 p-4 rounded-xl bg-accent-subtle border border-accent-border">
-                  <div>
-                    <label className="block text-xs font-semibold text-accent-dark mb-1">
-                      Kewarganegaraan (Opsional)
-                    </label>
-                    <label className="inline-flex items-center gap-2 rounded-xl border border-accent-border bg-white px-3.5 py-2.5 text-sm cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={citizen.kewarganegaraan === 'WNI'}
-                        onChange={(e) =>
-                          setCitizen({
-                            ...citizen,
-                            kewarganegaraan: e.target.checked ? 'WNI' : ''
-                          })
-                        }
-                        className="h-4 w-4 accent-theme"
-                      />
-                      <span>WNI</span>
-                    </label>
-                    {citizen.kewarganegaraan && citizen.kewarganegaraan !== 'WNI' && (
-                      <p className="mt-1 text-[11px] text-accent-muted">
-                        Data tersimpan: {citizen.kewarganegaraan}
-                      </p>
-                    )}
-                  </div>
+                  {!isDtsen && (
+                    <div>
+                      <label className="block text-xs font-semibold text-accent-dark mb-1">
+                        Kewarganegaraan (Opsional)
+                      </label>
+                      <label className="inline-flex items-center gap-2 rounded-xl border border-accent-border bg-white px-3.5 py-2.5 text-sm cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={citizen.kewarganegaraan === 'WNI'}
+                          onChange={(e) =>
+                            setCitizen({
+                              ...citizen,
+                              kewarganegaraan: e.target.checked ? 'WNI' : ''
+                            })
+                          }
+                          className="h-4 w-4 accent-theme"
+                        />
+                        <span>WNI</span>
+                      </label>
+                      {citizen.kewarganegaraan && citizen.kewarganegaraan !== 'WNI' && (
+                        <p className="mt-1 text-[11px] text-accent-muted">
+                          Data tersimpan: {citizen.kewarganegaraan}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-accent-dark mb-1">
                       Sekolah / Perguruan Tinggi (Opsional)
@@ -905,7 +1198,9 @@ export function CreateLetterPage({
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-accent-dark mb-1">Keterangan</label>
+                  <label className="block text-xs font-semibold text-accent-dark mb-1">
+                    {isDtsen ? 'Keterangan (Opsional)' : 'Keterangan'}
+                  </label>
                   <textarea
                     id="extra-keterangan"
                     rows={3}
@@ -919,10 +1214,41 @@ export function CreateLetterPage({
                   />
                 </div>
                 {(activeTemplate.extra_fields || [])
-                  .filter((field) => !NOTE_FIELD_KEYS.includes(field.name))
+                  .filter(
+                    (field) =>
+                      !NOTE_FIELD_KEYS.includes(field.name) &&
+                      !IDENTITY_EXTRA_FIELD_KEYS.has(String(field.name || '').toLowerCase())
+                  )
                   .map((field) => {
                   const fId = `extra-${field.name}`;
                   const label = PURPOSE_FIELD_KEYS.includes(field.name) ? 'Keperluan' : field.label;
+                  const dateValue =
+                    field.type === 'date'
+                      ? getDateInputValue(extraData[field.name]) || getTodayDateISO()
+                      : '';
+                  const [dateYear, dateMonth, dateDay] = dateValue.split('-');
+                  const currentYear = Number(getTodayDateISO().slice(0, 4));
+                  const minYear = dateYear
+                    ? Math.min(currentYear - 10, Number(dateYear))
+                    : currentYear - 10;
+                  const maxYear = dateYear
+                    ? Math.max(currentYear + 1, Number(dateYear))
+                    : currentYear + 1;
+                  const yearOptions = Array.from(
+                    { length: maxYear - minYear + 1 },
+                    (_, index) => String(maxYear - index)
+                  );
+                  const monthOptions = BULAN_ID.map((month, index) => ({
+                    value: String(index + 1).padStart(2, '0'),
+                    label: month
+                  }));
+                  const dayCount = dateValue
+                    ? new Date(Number(dateYear), Number(dateMonth), 0).getDate()
+                    : 31;
+                  const dayOptions = Array.from({ length: dayCount }, (_, index) => {
+                    const day = String(index + 1).padStart(2, '0');
+                    return { value: day, label: day };
+                  });
                   return (
                     <div key={field.name}>
                       <label className="block text-xs font-semibold text-accent-dark mb-1">
@@ -932,6 +1258,11 @@ export function CreateLetterPage({
                         <textarea
                           id={fId}
                           rows={3}
+                          autoComplete={
+                            /alamat|address/i.test(`${field.name} ${field.label}`)
+                              ? 'off'
+                              : undefined
+                          }
                           value={extraData[field.name] || ''}
                           onChange={(e) => {
                             setExtraData({ ...extraData, [field.name]: e.target.value });
@@ -940,6 +1271,49 @@ export function CreateLetterPage({
                           placeholder={field.placeholder || ''}
                           className={inputClass(fId)}
                         />
+                      ) : field.type === 'date' ? (
+                        <div className="flex items-center gap-2">
+                          <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
+                            <DropdownSelect
+                              value={dateDay}
+                              onChange={(value) => handleDatePartChange(field.name, 2, value)}
+                              ariaLabel={`${label} tanggal`}
+                              placeholder="Tanggal"
+                              buttonClassName={invalidField === fId ? 'border-red-500 bg-red-50/40 ring-2 ring-red-200' : ''}
+                              options={dayOptions}
+                              size="compact"
+                            />
+                            <DropdownSelect
+                              value={dateMonth}
+                              onChange={(value) => handleDatePartChange(field.name, 1, value)}
+                              ariaLabel={`${label} bulan`}
+                              placeholder="Bulan"
+                              buttonClassName={invalidField === fId ? 'border-red-500 bg-red-50/40 ring-2 ring-red-200' : ''}
+                              options={monthOptions}
+                              size="compact"
+                            />
+                            <DropdownSelect
+                              value={dateYear}
+                              onChange={(value) => handleDatePartChange(field.name, 0, value)}
+                              ariaLabel={`${label} tahun`}
+                              placeholder="Tahun"
+                              buttonClassName={invalidField === fId ? 'border-red-500 bg-red-50/40 ring-2 ring-red-200' : ''}
+                              options={yearOptions.map((year) => ({ value: year, label: year }))}
+                              size="compact"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExtraData({ ...extraData, [field.name]: getTodayDateISO() });
+                              if (invalidField === fId) setInvalidField('');
+                            }}
+                            className="px-3 py-2 rounded-xl border border-accent-border bg-accent-subtle text-accent hover:bg-accent-soft text-xs font-bold whitespace-nowrap cursor-pointer"
+                            title="Pilih tanggal hari ini"
+                          >
+                            Sekarang
+                          </button>
+                        </div>
                       ) : field.type === 'select' ? (
                         <DropdownSelect
                           value={extraData[field.name] || ''}
@@ -960,6 +1334,11 @@ export function CreateLetterPage({
                           <input
                             id={fId}
                             type={field.type === 'number' ? 'number' : 'text'}
+                            autoComplete={
+                              /alamat|address/i.test(`${field.name} ${field.label}`)
+                                ? 'off'
+                                : undefined
+                            }
                             value={extraData[field.name] || ''}
                             onChange={(e) => {
                               setExtraData({ ...extraData, [field.name]: e.target.value });
@@ -968,7 +1347,7 @@ export function CreateLetterPage({
                             placeholder={field.placeholder || ''}
                             className={inputClass(fId)}
                           />
-                          {(field.type === 'date' || String(field.name || '').toLowerCase().includes('tanggal')) && (
+                          {String(field.name || '').toLowerCase().includes('tanggal') && (
                             <button
                               type="button"
                               onClick={() => {
@@ -1162,7 +1541,7 @@ export function CreateLetterPage({
               </button>
             </div>
 
-            <div className="rounded-xl border border-accent-border bg-neutral-200 p-3 overflow-y-auto overflow-x-hidden max-h-[calc(100vh-14rem)] flex justify-center">
+            <div className="rounded-xl border border-accent-border bg-neutral-200 p-3 overflow-x-hidden flex justify-center">
               <div
                 style={{
                   width: `${Math.round(794 * previewScale)}px`,
@@ -1265,24 +1644,28 @@ export function CreateLetterPage({
             <div className="export-actions-bar">
               <button
                 disabled={exporting}
-                onClick={handleDownloadPdf}
+                onClick={() => setDownloadConfirm({ type: 'pdf', label: 'PDF (A4)' })}
                 className="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 <span className="material-symbols-outlined text-[15px]">picture_as_pdf</span>
                 <span>{exporting ? 'Proses...' : 'PDF (A4)'}</span>
               </button>
               <div className="inline-flex items-center gap-1 rounded-xl border border-accent-border bg-accent-subtle px-1.5 py-0.5 shrink-0">
-                <DropdownSelect
-                  size="compact"
+                <select
                   value={scanFilter}
-                  onChange={(val) => {
-                    setScanFilter(val);
+                  onChange={(e) => {
+                    setScanFilter(e.target.value);
                     setScanPreviewActive(true);
                   }}
-                  ariaLabel="Filter hasil scan"
-                  options={SCAN_FILTERS}
-                  className="w-36"
-                />
+                  aria-label="Filter hasil scan"
+                  className="rounded-lg border border-accent-border bg-white px-2 py-1 text-xs font-semibold text-[#302820] focus:outline-none focus:border-accent cursor-pointer"
+                >
+                  {SCAN_FILTERS.map((f) => (
+                    <option key={f.value} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   onClick={() => setScanPreviewActive((v) => !v)}
@@ -1297,7 +1680,7 @@ export function CreateLetterPage({
                 </button>
                 <button
                   disabled={exporting}
-                  onClick={handleDownloadScanPdf}
+                  onClick={() => setDownloadConfirm({ type: 'scan', label: `PDF Scan (${SCAN_FILTERS.find((f) => f.value === scanFilter)?.label || scanFilter})` })}
                   className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[15px]">document_scanner</span>
@@ -1306,7 +1689,7 @@ export function CreateLetterPage({
               </div>
               <button
                 disabled={exporting}
-                onClick={handleDownloadPng}
+                onClick={() => setDownloadConfirm({ type: 'png', label: 'Gambar PNG' })}
                 className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 <span className="material-symbols-outlined text-[15px]">image</span>
@@ -1314,7 +1697,7 @@ export function CreateLetterPage({
               </button>
               <button
                 disabled={exporting}
-                onClick={handleDownloadWord}
+                onClick={() => setDownloadConfirm({ type: 'word', label: 'Dokumen Word (.doc)' })}
                 className="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-60"
                 title="Unduh dan buka di Microsoft Word untuk diedit manual"
               >
@@ -1351,6 +1734,23 @@ export function CreateLetterPage({
           </div>
         </div>
       </Modal>
+      <ConfirmDialog
+        open={!!downloadConfirm}
+        onClose={() => setDownloadConfirm(null)}
+        onConfirm={() => {
+          const t = downloadConfirm?.type;
+          setDownloadConfirm(null);
+          if (t === 'pdf') handleDownloadPdf();
+          else if (t === 'scan') handleDownloadScanPdf();
+          else if (t === 'png') handleDownloadPng();
+          else if (t === 'word') handleDownloadWord();
+        }}
+        title="Konfirmasi Unduh Dokumen"
+        description={`Yakin ingin mengunduh file ${downloadConfirm?.label || 'dokumen'} ini?`}
+        confirmLabel="Ya, Unduh"
+        cancelLabel="Batal"
+        loading={exporting}
+      />
       <SignaturePadModal
         open={pengusulPadOpen}
         onClose={() => setPengusulPadOpen(false)}

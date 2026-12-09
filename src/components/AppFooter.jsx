@@ -8,7 +8,7 @@ const QUICK_LINKS = [
   { id: 'peta-wilayah', label: 'Peta wilayah', icon: 'map' }
 ];
 
-export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo }) {
+export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo, extraPartnerLogos = [] }) {
   return (
     <footer className="relative z-0 isolate overflow-hidden border-t border-white/20 bg-accent-gradient text-white no-print">
       <BatikPattern
@@ -96,6 +96,14 @@ export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo }) 
                 alt="SIPANDU by Valexy"
                 className="h-48 w-48 object-contain brightness-0 invert"
               />
+              {extraPartnerLogos.map((logoUrl, idx) => (
+                <img
+                  key={`${logoUrl}-${idx}`}
+                  src={logoUrl}
+                  alt={`Logo Mitra ${idx + 1}`}
+                  className="h-20 w-20 object-contain rounded-lg bg-white/10 p-1"
+                />
+              ))}
             </div>
           </aside>
         </div>

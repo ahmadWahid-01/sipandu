@@ -62,8 +62,15 @@ function requireAuth(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
+  if (!req.user || !['admin', 'super_admin'].includes(req.user.role)) {
     return res.status(403).json({ error: 'Akses ditolak. Fitur ini hanya untuk Administrator.' });
+  }
+  next();
+}
+
+function requireSuperAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'super_admin') {
+    return res.status(403).json({ error: 'Akses ditolak. Fitur ini khusus untuk Super Admin.' });
   }
   next();
 }
@@ -72,5 +79,6 @@ module.exports = {
   signToken,
   verifyToken,
   requireAuth,
-  requireAdmin
+  requireAdmin,
+  requireSuperAdmin
 };

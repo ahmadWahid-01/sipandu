@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   :root {
-    font-size: 22px;
+    font-size: 17px;
     --color-dark-brown: #593A2B;
     --color-brown: #80543B;
     --color-soft-brown: #A77B5B;
@@ -319,6 +323,41 @@ body.density-comfortable table th {
   }
 }
 
+.success-popup-ring {
+  animation: successPopupRing 0.8s ease-out forwards;
+}
+
+.success-popup-check {
+  animation: successPopupCheck 1.2s ease-in-out 0.8s infinite;
+}
+
+@keyframes successPopupRing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes successPopupCheck {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-popup-ring,
+  .success-popup-check {
+    animation: none;
+  }
+}
+
+html[style*="17px"] .export-actions-bar,
+html[style*="19px"] .export-actions-bar,
 html[style*="20px"] .export-actions-bar {
   flex-wrap: nowrap;
   overflow-x: auto;

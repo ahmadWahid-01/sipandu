@@ -669,14 +669,17 @@ ${CITIZEN_TABLE_BLOCK}
       dualSignature: true
     },
     extra_fields: [
-      { name: 'provinsi', label: 'Provinsi', type: 'text', required: true, default_value: 'Jawa Timur', placeholder: 'Contoh: Jawa Timur' },
+      { name: 'provinsi', label: 'Provinsi', type: 'text', required: true },
+      { name: 'kabupaten', label: 'Kabupaten/Kota', type: 'text', required: true },
+      { name: 'kecamatan', label: 'Kecamatan', type: 'text', required: true },
+      { name: 'desa', label: 'Desa/Kelurahan', type: 'text', required: true },
       { name: 'dusun', label: 'Dusun / RT / RW', type: 'text', required: true, placeholder: 'Contoh: Dusun Krajan / RT 001 / RW 001' },
       { name: 'nama_kepala_keluarga', label: 'Nama Kepala Keluarga', type: 'text', required: true, placeholder: 'Sesuai Kartu Keluarga' },
       { name: 'jumlah_anggota_keluarga', label: 'Jumlah Anggota Keluarga', type: 'text', required: true, placeholder: 'Contoh: 4 Orang' },
-      { name: 'tanggal_pemutakhiran', label: 'Tanggal Pemutakhiran', type: 'text', required: true, placeholder: 'Contoh: 04 Desember 2026' },
-      { name: 'keterangan', label: 'Keterangan Tambahan (Opsional)', type: 'textarea', required: false, placeholder: 'Tambahkan catatan/keterangan bila perlu' }
+      { name: 'tanggal_pemutakhiran', label: 'Tanggal Pemutakhiran', type: 'date', required: true },
+      { name: 'keterangan', label: 'Keterangan (Opsional)', type: 'textarea', required: false, placeholder: 'Tambahkan keterangan bila perlu' }
     ],
-    body_html: `<div style="text-align:center; font-weight:bold; text-transform:uppercase; margin-top:-10px; margin-bottom:12px; line-height:1.35;">
+    body_html: `<div style="text-align:center; font-weight:bold; text-transform:uppercase; margin:0 0 12px; line-height:1.35;">
   PEMBARUAN DATA SOSIAL EKONOMI KELUARGA<br/>
   DATA TUNGGAL SOSIAL EKONOMI NASIONAL (DTSEN)
 </div>
@@ -704,23 +707,23 @@ ${CITIZEN_TABLE_BLOCK}
 <table style="width:100%; border-collapse:collapse; font-size:10.5pt; margin-bottom:10px;">
   <tr>
     <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Saya menyatakan bahwa seluruh data dan informasi yang saya sampaikan dalam dokumen ini adalah benar, lengkap, dan dapat dipertanggungjawabkan.</td>
-    <td style="border:1px dashed #222; width:56px; text-align:center; vertical-align:middle; font-size:9pt;"><em>cek</em><br/><span style="font-size:15pt;">&#9745;</span></td>
+    <td style="border:1px dashed #222; width:56px; text-align:center; vertical-align:middle; font-size:9pt;"><em>cek</em><br/><span style="font-size:15pt;">&#9744;</span></td>
   </tr>
   <tr>
     <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Apabila di kemudian hari ditemukan ketidaksesuaian atau ketidakbenaran atas data yang saya berikan, maka saya bersedia bertanggung jawab sesuai ketentuan yang berlaku.</td>
-    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9744;</span></td>
   </tr>
   <tr>
     <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Surat pernyataan ini dibuat dengan sebenar-benarnya tanpa adanya paksaan dari pihak mana pun.</td>
-    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9744;</span></td>
   </tr>
   <tr>
     <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Data dan keterangan yang tercantum dalam dokumen ini telah sesuai dengan kondisi sebenarnya di lapangan.</td>
-    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9744;</span></td>
   </tr>
   <tr>
     <td style="border:1px dashed #222; padding:6px 8px; vertical-align:top;">&bull;&nbsp; Saya menjamin bahwa seluruh informasi yang diberikan merupakan fakta yang benar dan bukan hasil rekayasa.</td>
-    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9745;</span></td>
+    <td style="border:1px dashed #222; text-align:center; vertical-align:middle;"><span style="font-size:15pt;">&#9744;</span></td>
   </tr>
 </table>
 <p>Demikian surat pernyataan ini dibuat untuk digunakan sebagaimana mestinya.</p>`

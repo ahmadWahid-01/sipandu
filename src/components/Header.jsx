@@ -96,7 +96,11 @@ export function Header({ user, onOpenMobile, onQuickSearch }) {
           <div className="hidden sm:flex flex-col items-center justify-center text-center leading-tight">
             <div className="text-sm font-bold text-[#302820]">{user?.full_name}</div>
             <div className="text-[11px] font-semibold text-accent mt-0.5">
-              {user?.role === 'admin' ? 'Administrator' : user?.jabatan || 'Perangkat Desa'}
+              {user?.role === 'super_admin'
+                ? 'Super Admin'
+                : user?.role === 'admin'
+                  ? 'Administrator'
+                  : user?.jabatan || 'Perangkat Desa'}
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent-border flex items-center justify-center text-accent font-bold text-sm shrink-0">

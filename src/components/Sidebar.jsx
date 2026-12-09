@@ -26,9 +26,10 @@ export function Sidebar({
   onCloseMobile,
   onLogout,
   batikPattern = 'kawung',
-  villageLogo
+  villageLogo,
+  menuStatusMap = {}
 }) {
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(user?.role);
   const visibleItems = MENU_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
@@ -106,7 +107,21 @@ export function Sidebar({
                 <span className={`material-symbols-outlined text-[20px] shrink-0 ${active ? 'text-accent-on' : 'text-accent-dark'}`}>
                   {item.icon}
                 </span>
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && (
+                  <span className="flex-1 flex items-center justify-between gap-1.5 min-w-0">
+                    <span className="truncate">{item.label}</span>
+                    {menuStatusMap[item.id] === 'maintenance' && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold shrink-0">
+                        Perbaikan
+                      </span>
+                    )}
+                    {menuStatusMap[item.id] === 'coming_soon' && (
+                      <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-bold shrink-0">
+                        Segera
+                      </span>
+                    )}
+                  </span>
+                )}
               </button>
             );
           })}

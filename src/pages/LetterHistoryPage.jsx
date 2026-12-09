@@ -26,6 +26,7 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
   const [detailModal, setDetailModal] = useState(null); // { letter, revisions }
   const [scanFilter, setScanFilter] = useState('magic');
   const [scanPreviewActive, setScanPreviewActive] = useState(false);
+  const [downloadConfirm, setDownloadConfirm] = useState(null);
   const [cancelModal, setCancelModal] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
@@ -397,24 +398,28 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
               </div>
               <div className="export-actions-bar">
                 <button
-                  onClick={handleDownloadPdf}
+                  onClick={() => setDownloadConfirm({ type: 'pdf', label: 'PDF (A4)' })}
                   className="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[15px]">picture_as_pdf</span>
                   <span>PDF</span>
                 </button>
                 <div className="inline-flex items-center gap-1 rounded-xl border border-accent-border bg-accent-subtle px-1.5 py-0.5 shrink-0">
-                  <DropdownSelect
-                    size="compact"
+                  <select
                     value={scanFilter}
-                    onChange={(val) => {
-                      setScanFilter(val);
+                    onChange={(e) => {
+                      setScanFilter(e.target.value);
                       setScanPreviewActive(true);
                     }}
-                    ariaLabel="Filter hasil scan"
-                    options={SCAN_FILTERS}
-                    className="w-36"
-                  />
+                    aria-label="Filter hasil scan"
+                    className="rounded-lg border border-accent-border bg-white px-2 py-1 text-xs font-semibold text-[#302820] focus:outline-none focus:border-accent cursor-pointer"
+                  >
+                    {SCAN_FILTERS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     type="button"
                     onClick={() => setScanPreviewActive((v) => !v)}
@@ -427,7 +432,7 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                     {scanPreviewActive ? 'Scan: ON' : 'Preview'}
                   </button>
                   <button
-                    onClick={handleDownloadScanPdf}
+                    onClick={() => setDownloadConfirm({ type: 'scan', label: `PDF Scan (${SCAN_FILTERS.find((f) => f.value === scanFilter)?.label || scanFilter})` })}
                     className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[15px]">document_scanner</span>
@@ -435,14 +440,14 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                   </button>
                 </div>
                 <button
-                  onClick={handleDownloadPng}
+                  onClick={() => setDownloadConfirm({ type: 'png', label: 'Gambar PNG' })}
                   className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[15px]">image</span>
                   <span>PNG</span>
                 </button>
                 <button
-                  onClick={handleDownloadWord}
+                  onClick={() => setDownloadConfirm({ type: 'word', label: 'Dokumen Word (.doc)' })}
                   className="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[15px]">description</span>
@@ -550,6 +555,22 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
         variant={pendingAction?.type === 'publish' ? 'primary' : 'danger'}
         loading={actionBusy}
         error={error}
+      />
+      <ConfirmDialog
+        open={!!downloadConfirm}
+        onClose={() => setDownloadConfirm(null)}
+        onConfirm={() => {
+          const t = downloadConfirm?.type;
+          setDownloadConfirm(null);
+          if (t === 'pdf') handleDownloadPdf();
+          else if (t === 'scan') handleDownloadScanPdf();
+          else if (t === 'png') handleDownloadPng();
+          else if (t === 'word') handleDownloadWord();
+        }}
+        title="Konfirmasi Unduh Dokumen"
+        description={`Yakin ingin mengunduh file ${downloadConfirm?.label || 'dokumen'} ini?`}
+        confirmLabel="Ya, Unduh"
+        cancelLabel="Batal"
       />
     </div>
   );
