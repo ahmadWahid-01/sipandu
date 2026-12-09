@@ -610,7 +610,10 @@ export function SettingsPage({
                 </div>
                 <div
                   className="overflow-x-auto rounded-xl border border-accent-border bg-white p-4"
-                  style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
+                  style={{
+                    fontFamily: `"${previewFontFamily}", Georgia, serif`,
+                    zoom: Math.max(0.85, Math.min(1.35, Number(settings.ui_font_size || 17) / 17))
+                  }}
                 >
                   <KopSurat settings={settings} logoPosition={settings.kop_logo_position || 'left'} />
                 </div>
@@ -763,7 +766,10 @@ export function SettingsPage({
                 </div>
                 <div
                   className="overflow-x-auto rounded-xl border border-accent-border bg-white p-4"
-                  style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
+                  style={{
+                    fontFamily: `"${previewFontFamily}", Georgia, serif`,
+                    zoom: Math.max(0.85, Math.min(1.35, Number(settings.ui_font_size || 17) / 17))
+                  }}
                 >
                   <KopSurat settings={settings} logoPosition={settings.kop_logo_position || 'left'} />
                 </div>
@@ -1297,7 +1303,10 @@ export function SettingsPage({
                 <div className="flex min-h-[280px] items-center overflow-x-auto rounded-xl border border-accent-border bg-white px-5 py-7">
                   <div
                     className="w-full"
-                    style={{ fontFamily: `"${previewFontFamily}", Georgia, serif` }}
+                    style={{
+                      fontFamily: `"${previewFontFamily}", Georgia, serif`,
+                      zoom: Math.max(0.85, Math.min(1.35, Number(settings.ui_font_size || 17) / 17))
+                    }}
                   >
                     {previewTemplate?.code === 'DTSEN' || previewTemplate?.style_config?.dualSignature ? (
                       <DualSignatureBlock
@@ -1757,15 +1766,18 @@ export function SettingsPage({
                     {menuList.map((m) => (
                       <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-accent-border bg-white px-4 py-2.5">
                         <span className="text-xs font-bold text-[#302820]">{m.label}</span>
-                        <select
+                        <DropdownSelect
                           value={menuStatus[m.id] || 'active'}
-                          onChange={(e) => updateMenuStatus(m.id, e.target.value)}
-                          className="rounded-lg border border-accent-border bg-accent-subtle px-2.5 py-1 text-xs font-semibold text-[#302820] focus:outline-none focus:border-accent cursor-pointer"
-                        >
-                          <option value="active">Aktif (Normal)</option>
-                          <option value="maintenance">Sedang Perbaikan</option>
-                          <option value="coming_soon">Segera Rilis</option>
-                        </select>
+                          onChange={(nextVal) => updateMenuStatus(m.id, nextVal)}
+                          ariaLabel={`Status menu ${m.label}`}
+                          options={[
+                            { value: 'active', label: 'Aktif (Normal)' },
+                            { value: 'maintenance', label: 'Sedang Perbaikan' },
+                            { value: 'coming_soon', label: 'Segera Rilis' }
+                          ]}
+                          className="min-w-[175px]"
+                          buttonClassName="rounded-lg border border-accent-border bg-accent-subtle px-3 py-1.5 text-xs font-semibold text-[#302820]"
+                        />
                       </div>
                     ))}
                   </div>
@@ -1840,6 +1852,148 @@ export function SettingsPage({
                         + Tambah Logo Footer
                       </button>
                     </div>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-accent-border bg-white p-5 space-y-5">
+                  <div>
+                    <h3 className="text-base font-bold text-[#302820]">Mode Pemeliharaan &amp; Pengumuman Sistem</h3>
+                    <p className="text-xs text-accent-muted mt-0.5">
+                      Kelola pemeliharaan global aplikasi serta banner pengumuman di bagian atas layar untuk seluruh pengguna.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-accent-border bg-accent-subtle/40 px-4 py-3">
+                      <div>
+                        <div className="text-xs font-bold text-[#302820]">Mode Pemeliharaan Global</div>
+                        <p className="text-[11px] text-accent-muted mt-0.5">
+                          Jika aktif, hanya Super Admin yang dapat mengakses aplikasi; pengguna lain melihat layar pemeliharaan.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            'global_maintenance_mode',
+                            settings.global_maintenance_mode === 'true' ? 'false' : 'true'
+                          )
+                        }
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors ${
+                          settings.global_maintenance_mode === 'true'
+                            ? 'bg-red-600 text-white'
+                            : 'bg-white border border-accent-border text-accent'
+                        }`}
+                      >
+                        {settings.global_maintenance_mode === 'true' ? 'Aktif (Terkunci)' : 'Nonaktif'}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-accent-border bg-accent-subtle/40 px-4 py-3">
+                      <div>
+                        <div className="text-xs font-bold text-[#302820]">Tampilkan Banner Pengumuman</div>
+                        <p className="text-[11px] text-accent-muted mt-0.5">
+                          Tampilkan pesan informasi atau peringatan penting di atas halaman utama.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            'system_banner_enabled',
+                            settings.system_banner_enabled === 'true' ? 'false' : 'true'
+                          )
+                        }
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors ${
+                          settings.system_banner_enabled === 'true'
+                            ? 'bg-accent text-white'
+                            : 'bg-white border border-accent-border text-accent'
+                        }`}
+                      >
+                        {settings.system_banner_enabled === 'true' ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-accent mb-1">Teks Pengumuman Sistem</label>
+                      <input
+                        type="text"
+                        value={settings.system_banner_text || ''}
+                        onChange={(e) => updateField('system_banner_text', e.target.value)}
+                        placeholder="Contoh: Pemeliharaan rutin sistem dijadwalkan pukul 22.00 WIB."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-accent-border text-xs focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-accent mb-1">Warna / Tingkat Banner</label>
+                      <DropdownSelect
+                        value={settings.system_banner_tone || 'info'}
+                        onChange={(val) => updateField('system_banner_tone', val)}
+                        ariaLabel="Warna banner pengumuman"
+                        options={[
+                          { value: 'info', label: 'Informasi (Biru)' },
+                          { value: 'success', label: 'Sukses (Hijau)' },
+                          { value: 'warning', label: 'Peringatan (Kuning)' },
+                          { value: 'danger', label: 'Darurat (Merah)' }
+                        ]}
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-accent-border bg-white p-5 space-y-5">
+                  <div>
+                    <h3 className="text-base font-bold text-[#302820]">Identitas Aplikasi, Footer &amp; Kebijakan Digital</h3>
+                    <p className="text-xs text-accent-muted mt-0.5">
+                      Sesuaikan nama aplikasi pada Sidebar/Footer, teks hak cipta, serta kebijakan tanda tangan digital.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-accent mb-1">Nama Aplikasi (Sidebar &amp; Footer)</label>
+                      <input
+                        type="text"
+                        value={settings.app_title || ''}
+                        onChange={(e) => updateField('app_title', e.target.value)}
+                        placeholder="SIPANDU NGIMBANG"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-accent-border text-xs focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-accent mb-1">Teks Hak Cipta Footer</label>
+                      <input
+                        type="text"
+                        value={settings.footer_copyright_text || ''}
+                        onChange={(e) => updateField('footer_copyright_text', e.target.value)}
+                        placeholder={`Hak Cipta © ${new Date().getFullYear()} Ahmad Wahid Al A`}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-accent-border text-xs focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-accent-border bg-accent-subtle/40 px-4 py-3">
+                    <div>
+                      <div className="text-xs font-bold text-[#302820]">Izinkan Tanda Tangan &amp; Stempel Digital</div>
+                      <p className="text-[11px] text-accent-muted mt-0.5">
+                        Aktifkan atau nonaktifkan fitur pembubuhan tanda tangan digital pada seluruh layanan surat.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateField(
+                          'allow_digital_signature',
+                          settings.allow_digital_signature === 'false' ? 'true' : 'false'
+                        )
+                      }
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors ${
+                        settings.allow_digital_signature !== 'false'
+                          ? 'bg-accent text-white'
+                          : 'bg-white border border-accent-border text-accent'
+                      }`}
+                    >
+                      {settings.allow_digital_signature !== 'false' ? 'Diizinkan' : 'Dinonaktifkan'}
+                    </button>
                   </div>
                 </section>
               </div>

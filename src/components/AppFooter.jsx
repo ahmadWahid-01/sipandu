@@ -8,7 +8,7 @@ const QUICK_LINKS = [
   { id: 'peta-wilayah', label: 'Peta wilayah', icon: 'map' }
 ];
 
-export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo, extraPartnerLogos = [] }) {
+export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo, extraPartnerLogos = [], appTitle, copyrightText }) {
   return (
     <footer className="relative z-0 isolate overflow-hidden border-t border-white/20 bg-accent-gradient text-white no-print">
       <BatikPattern
@@ -30,7 +30,7 @@ export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo, ex
                 )}
               </div>
               <div>
-                <h2 id="footer-brand-title" className="text-base font-extrabold tracking-wide">SIPANDU NGIMBANG</h2>
+                <h2 id="footer-brand-title" className="text-base font-extrabold tracking-wide">{appTitle || 'SIPANDU NGIMBANG'}</h2>
                 <p className="mt-0.5 text-xs text-accent-on-soft">Pelayanan administrasi desa</p>
               </div>
             </div>
@@ -118,7 +118,7 @@ export function AppFooter({ onNavigate, batikPattern = 'kawung', villageLogo, ex
       </div>
 
       <div className="relative z-10 flex min-h-[64px] flex-col justify-center gap-1 border-t border-white/20 px-4 py-3 text-xs text-accent-on/85 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <p>Hak Cipta © {new Date().getFullYear()} Ahmad Wahid Al A</p>
+        <p>{copyrightText || `Hak Cipta © ${new Date().getFullYear()} Ahmad Wahid Al A`}</p>
         <p className="flex items-center gap-1.5">
           <span className="material-symbols-outlined text-[15px]" aria-hidden="true">spa</span>
           SIPANDU NGIMBANG · Kecamatan Palang, Kabupaten Tuban

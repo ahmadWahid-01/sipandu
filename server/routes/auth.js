@@ -111,7 +111,7 @@ router.post('/login', (req, res) => {
     userName: user.full_name,
     userRole: user.role,
     action: 'LOGIN',
-    description: `Login ke sistem sebagai ${user.role === 'admin' ? 'Administrator' : 'Perangkat Desa'}.`,
+    description: `Login ke sistem sebagai ${user.role === 'super_admin' ? 'Super Administrator' : user.role === 'admin' ? 'Administrator' : 'Perangkat Desa'}.`,
     ip: req.ip
   });
 

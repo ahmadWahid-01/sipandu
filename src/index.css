@@ -359,7 +359,7 @@ body.density-comfortable table th {
 html[style*="15px"] .export-actions-bar,
 html[style*="17px"] .export-actions-bar,
 html[style*="19px"] .export-actions-bar,
-html[style*="20px"] .export-actions-bar {
-  flex-wrap: nowrap;
-  overflow-x: auto;
+html[style*="21px"] .export-actions-bar {
+  flex-wrap: wrap;
+  overflow: visible;
 }

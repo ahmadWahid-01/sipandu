@@ -32,7 +32,14 @@ const CACHED_UI_SETTING_KEYS = [
   'ui_sidebar_collapsed',
   'menu_status_json',
   'app_logo_path',
-  'footer_extra_logos_json'
+  'footer_extra_logos_json',
+  'global_maintenance_mode',
+  'system_banner_enabled',
+  'system_banner_text',
+  'system_banner_tone',
+  'allow_digital_signature',
+  'app_title',
+  'footer_copyright_text'
 ];
 
 function readCachedUiSettings() {
@@ -490,9 +497,20 @@ export default function App() {
     footerExtraLogos = [];
   }
   const activeMenuState = menuStatusMap[currentPage] || 'active';
+  const isGlobalMaintenance = uiSettings.global_maintenance_mode === 'true' && !isSuperAdmin;
   const isMenuBlocked =
-    (activeMenuState === 'maintenance' || activeMenuState === 'coming_soon') &&
-    !(isSuperAdmin && superBypassMenu);
+    isGlobalMaintenance ||
+    ((activeMenuState === 'maintenance' || activeMenuState === 'coming_soon') &&
+      !(isSuperAdmin && superBypassMenu));
+  const bannerEnabled = uiSettings.system_banner_enabled === 'true' && Boolean(String(uiSettings.system_banner_text || '').trim());
+  const bannerToneClass =
+    uiSettings.system_banner_tone === 'danger'
+      ? 'bg-red-50 border-red-200 text-red-800'
+      : uiSettings.system_banner_tone === 'warning'
+        ? 'bg-amber-50 border-amber-200 text-amber-800'
+        : uiSettings.system_banner_tone === 'success'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : 'bg-sky-50 border-sky-200 text-sky-800';
 
   const renderPage = () => {
     switch (currentPage) {
@@ -577,16 +595,24 @@ export default function App() {
         onLogout={handleLogout}
         batikPattern={uiSettings.ui_batik_pattern}
         villageLogo={uiSettings.app_logo_path || uiSettings.logo_path}
+        appTitle={uiSettings.app_title}
         menuStatusMap={menuStatusMap}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         <Header
           user={user}
           onOpenMobile={() => setMobileMenuOpen(true)}
           onNavigate={navigate}
           onQuickSearch={handleQuickSearch}
         />
+
+        {bannerEnabled && (
+          <div className={`mx-4 lg:mx-7 mt-4 rounded-xl border px-4 py-2.5 text-xs font-semibold flex items-center gap-2 no-print ${bannerToneClass}`}>
+            <span className="material-symbols-outlined text-[18px] shrink-0">campaign</span>
+            <span>{uiSettings.system_banner_text}</span>
+          </div>
+        )}
 
         <main className="relative z-20 flex-1 p-4 lg:p-7">
           {isMenuBlocked ? (
@@ -602,14 +628,18 @@ export default function App() {
                     </span>
                   </div>
                   <h2 className="text-lg font-extrabold text-[#302820]">
-                    {activeMenuState === 'coming_soon'
-                      ? 'Menu Ini Akan Segera Rilis'
-                      : 'Menu Sedang Dalam Perbaikan'}
+                    {isGlobalMaintenance
+                      ? 'Sistem Sedang Dalam Pemeliharaan'
+                      : activeMenuState === 'coming_soon'
+                        ? 'Menu Ini Akan Segera Rilis'
+                        : 'Menu Sedang Dalam Perbaikan'}
                   </h2>
                   <p className="text-xs text-accent-muted leading-relaxed">
-                    {activeMenuState === 'coming_soon'
-                      ? 'Fitur baru sedang disiapkan oleh tim pengembang dan akan segera hadir untuk Anda.'
-                      : 'Menu ini sedang dinonaktifkan sementara untuk perbaikan sistem. Silakan gunakan menu lain.'}
+                    {isGlobalMaintenance
+                      ? 'Super Admin mengaktifkan mode pemeliharaan global sementara. Silakan coba beberapa saat lagi.'
+                      : activeMenuState === 'coming_soon'
+                        ? 'Fitur baru sedang disiapkan oleh tim pengembang dan akan segera hadir untuk Anda.'
+                        : 'Menu ini sedang dinonaktifkan sementara untuk perbaikan sistem. Silakan gunakan menu lain.'}
                   </p>
                   {isSuperAdmin && (
                     <button
@@ -633,6 +663,8 @@ export default function App() {
           batikPattern={uiSettings.ui_batik_pattern}
           villageLogo={uiSettings.app_logo_path || uiSettings.logo_path}
           extraPartnerLogos={footerExtraLogos}
+          appTitle={uiSettings.app_title}
+          copyrightText={uiSettings.footer_copyright_text}
         />
       </div>
       <ConfirmDialog

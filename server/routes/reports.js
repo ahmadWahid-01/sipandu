@@ -42,11 +42,12 @@ function buildReportQuery(query, user) {
     conditions.push('l.template_id = ?');
     params.push(template_id);
   }
-  if (user?.role === 'admin' && user_id) {
+  const isAdminUser = ['admin', 'super_admin'].includes(user?.role);
+  if (isAdminUser && user_id) {
     conditions.push('l.user_id = ?');
     params.push(user_id);
   }
-  if (user?.role !== 'admin') {
+  if (!isAdminUser) {
     conditions.push('l.user_id = ?');
     params.push(user.id);
   }
@@ -100,7 +101,7 @@ router.get('/', requireAuth, (req, res) => {
     .all(...params);
 
   const officers =
-    req.user.role === 'admin'
+    ['admin', 'super_admin'].includes(req.user.role)
       ? db.prepare('SELECT id, full_name, jabatan FROM users ORDER BY full_name').all()
       : db.prepare('SELECT id, full_name, jabatan FROM users WHERE id = ?').all(req.user.id);
 

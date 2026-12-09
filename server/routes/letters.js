@@ -28,7 +28,7 @@ const DTSEN_DESCRIPTION =
   'Telah melakukan pembaruan data sosial ekonomi keluarga dalam rangka penyusunan Data Tunggal Sosial Ekonomi Nasional (DTSEN) melalui laman Cek DTSEN dengan informasi keluarga sebagai berikut:';
 
 function canAccessLetter(letter, user) {
-  return user.role === 'admin' || Number(letter.user_id) === Number(user.id);
+  return ['admin', 'super_admin'].includes(user?.role) || Number(letter.user_id) === Number(user.id);
 }
 
 function escapeHtml(str) {
@@ -234,7 +234,7 @@ router.get('/numbers', requireAuth, (req, res) => {
   const limit = Math.min(100, Math.max(10, parseInt(req.query.limit || '20', 10)));
   const offset = (page - 1) * limit;
 
-  const isAdmin = req.user.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
   const total = isAdmin
     ? db.prepare('SELECT COUNT(*) AS cnt FROM letter_number_logs').get().cnt
     : db
@@ -275,7 +275,7 @@ router.get('/', requireAuth, (req, res) => {
   const conditions = [];
   const params = [];
 
-  if (req.user.role !== 'admin') {
+  if (!['admin', 'super_admin'].includes(req.user.role)) {
     conditions.push('l.user_id = ?');
     params.push(req.user.id);
   }

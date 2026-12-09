@@ -405,21 +405,17 @@ export function LetterHistoryPage({ initialSearch = '', onEditLetter }) {
                   <span>PDF</span>
                 </button>
                 <div className="inline-flex items-center gap-1 rounded-xl border border-accent-border bg-accent-subtle px-1.5 py-0.5 shrink-0">
-                  <select
+                  <DropdownSelect
                     value={scanFilter}
-                    onChange={(e) => {
-                      setScanFilter(e.target.value);
+                    onChange={(nextValue) => {
+                      setScanFilter(nextValue);
                       setScanPreviewActive(true);
                     }}
-                    aria-label="Filter hasil scan"
-                    className="rounded-lg border border-accent-border bg-white px-2 py-1 text-xs font-semibold text-[#302820] focus:outline-none focus:border-accent cursor-pointer"
-                  >
-                    {SCAN_FILTERS.map((f) => (
-                      <option key={f.value} value={f.value}>
-                        {f.label}
-                      </option>
-                    ))}
-                  </select>
+                    ariaLabel="Filter hasil scan"
+                    options={SCAN_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+                    className="min-w-[140px]"
+                    buttonClassName="rounded-lg border border-accent-border bg-white px-2.5 py-1 text-xs font-semibold text-[#302820]"
+                  />
                   <button
                     type="button"
                     onClick={() => setScanPreviewActive((v) => !v)}

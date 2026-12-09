@@ -12,7 +12,7 @@ router.get('/', requireAuth, (req, res) => {
   const todayPrefix = jakarta.isoDate; // YYYY-MM-DD
   const monthPrefix = jakarta.isoDate.slice(0, 7); // YYYY-MM
   const currentYear = String(jakarta.year);
-  const isAdmin = req.user.role === 'admin';
+  const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
   const ownerFilter = isAdmin ? '' : ' AND user_id = ?';
   const ownerParams = isAdmin ? [] : [req.user.id];
 
@@ -75,7 +75,7 @@ router.get('/', requireAuth, (req, res) => {
 
   // Recent activities (for admin show all, for perangkat show own)
   const recentActivities =
-    req.user.role === 'admin'
+    isAdmin
       ? db.prepare('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 6').all()
       : db.prepare('SELECT * FROM activity_logs WHERE user_id = ? ORDER BY id DESC LIMIT 6').all(req.user.id);
 

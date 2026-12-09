@@ -27,6 +27,7 @@ export function Sidebar({
   onLogout,
   batikPattern = 'kawung',
   villageLogo,
+  appTitle = 'SIPANDU',
   menuStatusMap = {}
 }) {
   const isAdmin = ['admin', 'super_admin'].includes(user?.role);
@@ -42,7 +43,7 @@ export function Sidebar({
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 flex flex-col bg-white border-r border-accent-border transition-all duration-200 ease-in-out no-print shrink-0 ${
+        className={`fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-40 flex flex-col bg-white border-r border-accent-border transition-all duration-200 ease-in-out no-print shrink-0 ${
           collapsed ? 'w-[78px]' : 'w-[264px]'
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
@@ -66,7 +67,7 @@ export function Sidebar({
               </div>
               {!collapsed && (
                 <div className="min-w-0 text-left">
-                  <div className="font-extrabold tracking-tight text-sm leading-tight truncate">SIPANDU</div>
+                  <div className="font-extrabold tracking-tight text-sm leading-tight truncate">{appTitle || 'SIPANDU'}</div>
                   <div className="text-[11px] text-accent-on/85 font-medium truncate">Desa Ngimbang</div>
                 </div>
               )}

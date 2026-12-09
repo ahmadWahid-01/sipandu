@@ -37,7 +37,23 @@ router.get('/public', (req, res) => {
   const rows = db.prepare(`
     SELECT key, value
     FROM settings
-    WHERE key IN ('ui_theme_accent', 'ui_batik_pattern', 'ui_login_batik_pattern', 'ui_font_family', 'ui_font_size', 'menu_status_json', 'app_logo_path', 'footer_extra_logos_json')
+    WHERE key IN (
+      'ui_theme_accent',
+      'ui_batik_pattern',
+      'ui_login_batik_pattern',
+      'ui_font_family',
+      'ui_font_size',
+      'menu_status_json',
+      'app_logo_path',
+      'footer_extra_logos_json',
+      'global_maintenance_mode',
+      'system_banner_enabled',
+      'system_banner_text',
+      'system_banner_tone',
+      'allow_digital_signature',
+      'app_title',
+      'footer_copyright_text'
+    )
   `).all();
   const settings = {};
   for (const row of rows) settings[row.key] = row.value;
