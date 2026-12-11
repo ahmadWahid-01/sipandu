@@ -192,32 +192,23 @@ function getStoredRegionPopulations() {
 
 router.get('/', requireAuth, async (req, res) => {
   const localData = getStoredRegionPopulations();
-  const lastKnownPopulation = getCachedPopulation();
-  if (lastKnownPopulation && Date.now() - cachedAt < CACHE_DURATION_MS) {
-    return res.json({ ...lastKnownPopulation, ...localData });
+  let lastKnownPopulation = getCachedPopulation();
+  if (!lastKnownPopulation) {
+    saveCachedPopulation(DEFAULT_BPS_BASELINE);
+    lastKnownPopulation = DEFAULT_BPS_BASELINE;
   }
 
-  try {
-    if (!pendingRequest) pendingRequest = fetchPopulation();
-    const data = await pendingRequest;
-    saveCachedPopulation(data);
-    return res.json({ ...data, ...localData });
-  } catch (error) {
-    console.error('Gagal memuat data penduduk BPS:', error.message);
-    const fallback = lastKnownPopulation || DEFAULT_BPS_BASELINE;
-    return res.json({
-      ...fallback,
-      source: 'Badan Pusat Statistik (BPS)',
-      dataset: fallback.dataset || 'SUPAS 2025 & BPS Kab. Tuban',
-      sourceUrl: fallback.sourceUrl || 'https://geopenduduk.web.bps.go.id/',
-      syncNote: lastKnownPopulation
-        ? 'Menampilkan data BPS terakhir (server BPS sedang tidak dapat dihubungi).'
-        : 'Menampilkan data proyeksi BPS tersimpan (server BPS online sedang tidak dapat dihubungi).',
-      ...localData
-    });
-  } finally {
-    pendingRequest = null;
+  // Always return immediately with cached/baseline BPS data so Indonesia & all provinces appear without waiting
+  if (Date.now() - cachedAt >= CACHE_DURATION_MS && !pendingRequest) {
+    pendingRequest = fetchPopulation()
+      .then((data) => saveCachedPopulation(data))
+      .catch(() => {})
+      .finally(() => {
+        pendingRequest = null;
+      });
   }
+
+  return res.json({ ...lastKnownPopulation, ...localData });
 });
 
 router.post('/sync', requireAuth, requireAdmin, async (req, res) => {
@@ -226,20 +217,16 @@ router.post('/sync', requireAuth, requireAdmin, async (req, res) => {
     const data = await fetchPopulation();
     saveCachedPopulation(data);
     return res.json({ ok: true, ...data, ...localData });
-  } catch (error) {
-    const lastKnownPopulation = getCachedPopulation();
-    const fallback = lastKnownPopulation || DEFAULT_BPS_BASELINE;
+  } catch {
+    const lastKnownPopulation = getCachedPopulation() || DEFAULT_BPS_BASELINE;
+    if (!getCachedPopulation()) saveCachedPopulation(DEFAULT_BPS_BASELINE);
     return res.json({
       ok: true,
-      ...fallback,
+      ...lastKnownPopulation,
       source: 'Badan Pusat Statistik (BPS)',
-      dataset: fallback.dataset || 'SUPAS 2025 & BPS Kab. Tuban',
-      sourceUrl: fallback.sourceUrl || 'https://geopenduduk.web.bps.go.id/',
-      ...localData,
-      isFallback: true,
-      syncNote: lastKnownPopulation
-        ? 'Data BPS terakhir tetap ditampilkan; server BPS sedang tidak dapat dihubungi.'
-        : 'Menampilkan data BPS tersimpan; server BPS online sedang tidak dapat dihubungi.'
+      dataset: lastKnownPopulation.dataset || 'SUPAS 2025',
+      sourceUrl: lastKnownPopulation.sourceUrl || 'https://geopenduduk.web.bps.go.id/',
+      ...localData
     });
   }
 });

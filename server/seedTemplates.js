@@ -728,6 +728,407 @@ ${CITIZEN_TABLE_BLOCK}
 </table>
 <p>Demikian surat pernyataan ini dibuat untuk digunakan sebagaimana mestinya.</p>`
   },
+  // ================= F. TAMBAHAN SURAT LAYANAN DESA (22) =================
+  {
+    code: 'SKKTPS',
+    category: 'Kependudukan',
+    name: 'Surat Keterangan KTP Dalam Proses',
+    klasifikasi_kode: '470',
+    description: 'Menerangkan bahwa pemohon sedang dalam proses pengurusan/perekaman KTP-el.',
+    title: 'SURAT KETERANGAN KTP DALAM PROSES',
+    extra_fields: [
+      { name: 'tanggal_perekaman', label: 'Tanggal Perekaman / Pengajuan', type: 'text', required: true, placeholder: 'Contoh: 10 Desember 2026' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pengurusan Perbankan / Pekerjaan' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Berdasarkan catatan administrasi kependudukan desa, orang tersebut di atas adalah benar warga Desa {{desa}} yang saat ini sedang dalam proses pengurusan/penerbitan KTP Elektronik (KTP-el) sejak tanggal <strong>{{tanggal_perekaman}}</strong>.</p>
+<p>Surat keterangan ini diterbitkan sebagai pengganti identitas sementara untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKBN',
+    category: 'Kependudukan',
+    name: 'Surat Keterangan Beda Nama / Tanggal Lahir',
+    klasifikasi_kode: '470',
+    description: 'Menjelaskan perbedaan penulisan nama atau tanggal lahir pada dokumen resmi.',
+    title: 'SURAT KETERANGAN BEDA NAMA / TANGGAL LAHIR',
+    extra_fields: [
+      { name: 'dokumen_a', label: 'Dokumen Pertama & Isinya', type: 'text', required: true, placeholder: 'Contoh: KTP/KK tertulis Ahmad Wahid (01-01-1998)' },
+      { name: 'dokumen_b', label: 'Dokumen Kedua & Isinya', type: 'text', required: true, placeholder: 'Contoh: Ijazah tertulis Achmad Wahid (02-01-1998)' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pemberkasan CPNS / Perbankan' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa terdapat perbedaan penulisan data identitas pada dokumen milik yang bersangkutan, yaitu pada <strong>{{dokumen_a}}</strong> dan pada <strong>{{dokumen_b}}</strong>, yang sesungguhnya merujuk pada <strong>satu orang yang sama</strong>.</p>
+<p>Surat keterangan ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKIK',
+    category: 'Kependudukan',
+    name: 'Surat Keterangan Izin Keramaian / Hajatan',
+    klasifikasi_kode: '300',
+    description: 'Keterangan pengantar izin keramaian atau acara hajatan warga di wilayah desa.',
+    title: 'SURAT KETERANGAN IZIN KERAMAIAN',
+    extra_fields: [
+      { name: 'nama_acara', label: 'Nama / Jenis Acara', type: 'text', required: true, placeholder: 'Contoh: Resepsi Pernikahan / Pengajian Umum' },
+      { name: 'hari_tanggal_acara', label: 'Hari & Tanggal Pelaksanaan', type: 'text', required: true, placeholder: 'Contoh: Minggu, 20 Desember 2026' },
+      { name: 'waktu_acara', label: 'Waktu Pelaksanaan', type: 'text', required: true, placeholder: 'Contoh: 08.00 WIB s/d Selesai' },
+      { name: 'lokasi_acara', label: 'Lokasi Acara', type: 'text', required: true, placeholder: 'Contoh: Halaman Rumah Pemohon RT 002 RW 001' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Yang bersangkutan bermaksud menyelenggarakan kegiatan/keramaian berupa <strong>{{nama_acara}}</strong> yang akan dilaksanakan pada:</p>
+<table class="identitas-table" style="width:100%; border-collapse:collapse; margin: 6px 0 12px 20px;">
+  <tr><td style="width:190px; padding:2px 0;">Hari / Tanggal</td><td style="width:16px;">:</td><td>{{hari_tanggal_acara}}</td></tr>
+  <tr><td style="padding:2px 0;">Waktu</td><td>:</td><td>{{waktu_acara}}</td></tr>
+  <tr><td style="padding:2px 0;">Tempat</td><td>:</td><td>{{lokasi_acara}}</td></tr>
+</table>
+<p>Pada prinsipnya Pemerintah Desa tidak berkeberatan atas kegiatan tersebut sepanjang tetap menjaga ketertiban, keamanan, dan ketenteraman lingkungan sekitar.</p>
+<p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagai pengantar izin keramaian ke pihak berwenang.</p>`
+  },
+  {
+    code: 'SKBR',
+    category: 'Kependudukan',
+    name: 'Surat Keterangan Kelakuan Baik',
+    klasifikasi_kode: '300',
+    description: 'Menerangkan bahwa warga berkelakuan baik dan tidak pernah terlibat pelanggaran hukum.',
+    title: 'SURAT KETERANGAN KELAKUAN BAIK',
+    extra_fields: [
+      { name: 'keperluan', label: 'Keperluan Surat', type: 'text', required: true, placeholder: 'Contoh: Melamar Pekerjaan / Pendaftaran Pendidikan' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Berdasarkan pengamatan serta catatan Pemerintah Desa {{desa}} dan laporan Ketua RT/RW setempat, orang tersebut di atas benar-benar berkelakuan baik, taat terhadap norma masyarakat, dan tidak pernah terlibat tindak pidana atau pelanggaran hukum.</p>
+<p>Surat keterangan ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKKDK',
+    category: 'Kependudukan',
+    name: 'Surat Keterangan Kebenaran Data Kependudukan',
+    klasifikasi_kode: '470',
+    description: 'Menegaskan kebenaran data penduduk sesuai register desa dan kartu keluarga.',
+    title: 'SURAT KETERANGAN KEBENARAN DATA KEPENDUDUKAN',
+    extra_fields: [
+      { name: 'uraian_kebenaran', label: 'Data yang Ditegaskan', type: 'textarea', required: true, placeholder: 'Contoh: Nama, NIK, dan alamat domisili benar sesuai register kependudukan desa.' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Verifikasi Data Perbankan / BPJS' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa data kependudukan yang bersangkutan telah sesuai dengan buku induk kependudukan desa dengan keterangan: <strong>{{uraian_kebenaran}}</strong>.</p>
+<p>Surat keterangan ini diterbitkan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat untuk dipergunakan seperlunya.</p>`
+  },
+  {
+    code: 'SKDTKS',
+    category: 'Sosial dan Ekonomi',
+    name: 'Surat Keterangan Terdaftar DTKS',
+    klasifikasi_kode: '460',
+    description: 'Menerangkan status warga dalam Data Terpadu Kesejahteraan Sosial (DTKS).',
+    title: 'SURAT KETERANGAN TERDAFTAR DTKS',
+    extra_fields: [
+      { name: 'id_dtks', label: 'ID / Desil DTKS (jika ada)', type: 'text', required: false, placeholder: 'Contoh: Desil 1 / Terdaftar DTKS Kemensos' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pengajuan KIP Kuliah / Bantuan Sosial' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Berdasarkan data kesejahteraan sosial di Pemerintah Desa {{desa}}, orang tersebut di atas tercatat sebagai warga kurang mampu / terdaftar dalam Data Terpadu Kesejahteraan Sosial (DTKS) dengan keterangan: <strong>{{id_dtks}}</strong>.</p>
+<p>Surat keterangan ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKUMKM',
+    category: 'Sosial dan Ekonomi',
+    name: 'Surat Keterangan Pendukung IUMK / NIB',
+    klasifikasi_kode: '510',
+    description: 'Surat keterangan usaha mikro/kecil sebagai syarat pengurusan IUMK atau NIB.',
+    title: 'SURAT KETERANGAN USAHA MIKRO DAN KECIL',
+    extra_fields: [
+      { name: 'nama_usaha', label: 'Nama Usaha', type: 'text', required: true, placeholder: 'Contoh: Toko Sembako Berkah' },
+      { name: 'jenis_usaha', label: 'Bidang / Jenis Usaha', type: 'text', required: true, placeholder: 'Contoh: Perdagangan Eceran / Kuliner' },
+      { name: 'alamat_usaha', label: 'Alamat Tempat Usaha', type: 'text', required: true, placeholder: 'Contoh: Jl. Raya Ngimbang RT 001 RW 001' },
+      { name: 'lama_usaha', label: 'Lama Berdiri', type: 'text', required: true, placeholder: 'Contoh: 3 Tahun' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar memiliki dan menjalankan usaha mikro/kecil dengan rincian:</p>
+<table class="identitas-table" style="width:100%; border-collapse:collapse; margin: 6px 0 12px 20px;">
+  <tr><td style="width:190px; padding:2px 0;">Nama Usaha</td><td style="width:16px;">:</td><td><strong>{{nama_usaha}}</strong></td></tr>
+  <tr><td style="padding:2px 0;">Bidang Usaha</td><td>:</td><td>{{jenis_usaha}}</td></tr>
+  <tr><td style="padding:2px 0;">Alamat Usaha</td><td>:</td><td>{{alamat_usaha}}</td></tr>
+  <tr><td style="padding:2px 0;">Lama Usaha</td><td>:</td><td>{{lama_usaha}}</td></tr>
+</table>
+<p>Surat keterangan ini dibuat sebagai persyaratan pengurusan IUMK / NIB dan permodalan usaha.</p>
+<p>Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKBPJS',
+    category: 'Sosial dan Ekonomi',
+    name: 'Surat Keterangan Pengajuan BPJS PBI / KIS',
+    klasifikasi_kode: '440',
+    description: 'Pengantar pengajuan kepesertaan BPJS Kesehatan Penerima Bantuan Iuran (PBI).',
+    title: 'SURAT KETERANGAN PENGAJUAN BPJS PBI / KIS',
+    extra_fields: [
+      { name: 'fasilitas_kesehatan', label: 'Faskes Tingkat I Pilihan', type: 'text', required: false, placeholder: 'Contoh: Puskesmas Palang' },
+      { name: 'keterangan', label: 'Keterangan Tambahan', type: 'textarea', required: false, placeholder: 'Contoh: Keluarga tidak mampu dan belum memiliki jaminan kesehatan aktif.' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar-benar warga Desa {{desa}} dari keluarga kurang mampu yang membutuhkan jaminan kesehatan BPJS PBI / KIS dengan pilihan Faskes Tingkat I: <strong>{{fasilitas_kesehatan}}</strong>.</p>
+<p>Keterangan tambahan: {{keterangan}}</p>
+<p>Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagai kelengkapan pengajuan ke Dinas Sosial / BPJS Kesehatan.</p>`
+  },
+  {
+    code: 'SKBEA',
+    category: 'Sosial dan Ekonomi',
+    name: 'Surat Keterangan Tidak Mampu untuk Beasiswa',
+    klasifikasi_kode: '420',
+    description: 'SKTM khusus pengajuan beasiswa sekolah, kuliah, atau KIP Kuliah.',
+    title: 'SURAT KETERANGAN TIDAK MAMPU (BEASISWA)',
+    extra_fields: [
+      { name: 'nama_instansi_pendidikan', label: 'Nama Sekolah / Perguruan Tinggi', type: 'text', required: true, placeholder: 'Contoh: Universitas Airlangga / SMAN 1 Tuban' },
+      { name: 'nama_orang_tua', label: 'Nama Orang Tua / Wali', type: 'text', required: true, placeholder: 'Contoh: Bapak Suparman' },
+      { name: 'penghasilan_ortu', label: 'Penghasilan Orang Tua / Bulan', type: 'text', required: true, placeholder: 'Contoh: Rp 1.200.000 / bulan' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan merupakan anak dari <strong>{{nama_orang_tua}}</strong> dengan penghasilan rata-rata orang tua sebesar <strong>{{penghasilan_ortu}}</strong> dan termasuk dalam kategori keluarga kurang mampu di Desa {{desa}}.</p>
+<p>Surat keterangan ini diterbitkan untuk keperluan pengajuan beasiswa pada <strong>{{nama_instansi_pendidikan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKPKH',
+    category: 'Sosial dan Ekonomi',
+    name: 'Surat Keterangan Penerima Bantuan Sosial',
+    klasifikasi_kode: '460',
+    description: 'Menerangkan status penerima bantuan sosial seperti PKH, BPNT, atau BLT Desa.',
+    title: 'SURAT KETERANGAN PENERIMA BANTUAN SOSIAL',
+    extra_fields: [
+      { name: 'jenis_bantuan', label: 'Jenis Bantuan Sosial', type: 'text', required: true, placeholder: 'Contoh: Program Keluarga Harapan (PKH) / BPNT' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Validasi Data Penerima Manfaat' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Berdasarkan daftar Keluarga Penerima Manfaat (KPM) Desa {{desa}}, orang tersebut di atas benar tercatat sebagai penerima bantuan sosial berupa <strong>{{jenis_bantuan}}</strong>.</p>
+<p>Surat keterangan ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat untuk dipergunakan seperlunya.</p>`
+  },
+  {
+    code: 'SKJB',
+    category: 'Pertanahan',
+    name: 'Surat Keterangan Jual Beli Tanah',
+    klasifikasi_kode: '590',
+    description: 'Keterangan pengantar transaksi jual beli bidang tanah di wilayah desa.',
+    title: 'SURAT KETERANGAN JUAL BELI TANAH',
+    extra_fields: [
+      { name: 'nama_pembeli', label: 'Nama Pembeli / Pihak Kedua', type: 'text', required: true, placeholder: 'Contoh: Sdr. Budi Santoso' },
+      { name: 'luas_tanah', label: 'Luas Tanah (m²)', type: 'text', required: true, placeholder: 'Contoh: 250 m²' },
+      { name: 'lokasi_tanah', label: 'Lokasi / Persil / SPPT Tanah', type: 'text', required: true, placeholder: 'Contoh: Blok 004 Dusun Krajan Desa Ngimbang' },
+      { name: 'nilai_transaksi', label: 'Nilai Transaksi (Opsional)', type: 'text', required: false, placeholder: 'Contoh: Rp 75.000.000' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan selaku pihak penjual telah sepakat melakukan transaksi jual beli sebidang tanah seluas <strong>{{luas_tanah}}</strong> yang terletak di <strong>{{lokasi_tanah}}</strong> kepada <strong>{{nama_pembeli}}</strong> dengan nilai transaksi <strong>{{nilai_transaksi}}</strong>.</p>
+<p>Berdasarkan catatan register pertanahan desa, bidang tanah tersebut tidak dalam sengketa pihak manapun.</p>
+<p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagai kelengkapan administrasi pertanahan/PPAT.</p>`
+  },
+  {
+    code: 'SKLT',
+    category: 'Pertanahan',
+    name: 'Surat Keterangan Lokasi & Batas Tanah',
+    klasifikasi_kode: '590',
+    description: 'Menerangkan letak geografis dan batas-batas bidang tanah warga.',
+    title: 'SURAT KETERANGAN LOKASI DAN BATAS TANAH',
+    extra_fields: [
+      { name: 'luas_tanah', label: 'Luas Tanah', type: 'text', required: true, placeholder: 'Contoh: 400 m²' },
+      { name: 'lokasi_tanah', label: 'Letak / Dusun Tanah', type: 'text', required: true, placeholder: 'Contoh: Dusun Ngimbang Utara' },
+      { name: 'batas_utara', label: 'Batas Sebelah Utara', type: 'text', required: true, placeholder: 'Contoh: Tanah Sdr. Karman' },
+      { name: 'batas_selatan', label: 'Batas Sebelah Selatan', type: 'text', required: true, placeholder: 'Contoh: Jalan Desa' },
+      { name: 'batas_timur', label: 'Batas Sebelah Timur', type: 'text', required: true, placeholder: 'Contoh: Tanah Sdr. Slamet' },
+      { name: 'batas_barat', label: 'Batas Sebelah Barat', type: 'text', required: true, placeholder: 'Contoh: Saluran Irigasi' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa bidang tanah milik yang bersangkutan seluas <strong>{{luas_tanah}}</strong> yang terletak di <strong>{{lokasi_tanah}}</strong> memiliki batas-batas wilayah sebagai berikut:</p>
+<table class="identitas-table" style="width:100%; border-collapse:collapse; margin: 6px 0 12px 20px;">
+  <tr><td style="width:190px; padding:2px 0;">Sebelah Utara</td><td style="width:16px;">:</td><td>{{batas_utara}}</td></tr>
+  <tr><td style="padding:2px 0;">Sebelah Selatan</td><td>:</td><td>{{batas_selatan}}</td></tr>
+  <tr><td style="padding:2px 0;">Sebelah Timur</td><td>:</td><td>{{batas_timur}}</td></tr>
+  <tr><td style="padding:2px 0;">Sebelah Barat</td><td>:</td><td>{{batas_barat}}</td></tr>
+</table>
+<p>Demikian surat keterangan lokasi dan batas tanah ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SKPT',
+    category: 'Pertanahan',
+    name: 'Surat Keterangan Penggarapan Tanah',
+    klasifikasi_kode: '590',
+    description: 'Menerangkan warga yang menggarap lahan pertanian/perkebunan di wilayah desa.',
+    title: 'SURAT KETERANGAN PENGGARAPAN TANAH',
+    extra_fields: [
+      { name: 'lokasi_lahan', label: 'Lokasi Lahan Garapan', type: 'text', required: true, placeholder: 'Contoh: Blok Sawah Timur Desa Ngimbang' },
+      { name: 'luas_lahan', label: 'Luas Lahan Garapan', type: 'text', required: true, placeholder: 'Contoh: 0,5 Hektar' },
+      { name: 'komoditas', label: 'Jenis Tanaman / Komoditas', type: 'text', required: true, placeholder: 'Contoh: Padi / Jagung' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pengajuan Pupuk Bersubsidi / Kelompok Tani' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar aktif menggarap lahan pertanian di <strong>{{lokasi_lahan}}</strong> seluas <strong>{{luas_lahan}}</strong> dengan komoditas utama <strong>{{komoditas}}</strong>.</p>
+<p>Surat keterangan ini dibuat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SPPT',
+    category: 'Pertanahan',
+    name: 'Surat Pengantar Balik Nama SPPT PBB',
+    klasifikasi_kode: '590',
+    description: 'Pengantar pengurusan mutasi/balik nama objek pajak SPPT PBB-P2.',
+    title: 'SURAT PENGANTAR BALIK NAMA SPPT PBB',
+    extra_fields: [
+      { name: 'nop_pbb', label: 'NOP SPPT PBB', type: 'text', required: true, placeholder: 'Contoh: 35.23.180.007.001-0123.0' },
+      { name: 'nama_lama', label: 'Atas Nama Sebelumnya', type: 'text', required: true, placeholder: 'Contoh: Alm. H. Abdul Ghofur' },
+      { name: 'luas_objek', label: 'Luas Tanah / Bangunan', type: 'text', required: true, placeholder: 'Contoh: Tanah 300 m² / Bangunan 90 m²' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan mengajukan permohonan mutasi/balik nama SPPT PBB-P2 dengan rincian NOP <strong>{{nop_pbb}}</strong> atas nama sebelumnya <strong>{{nama_lama}}</strong> dengan luas objek <strong>{{luas_objek}}</strong> menjadi atas nama pemohon sesuai peralihan hak yang sah.</p>
+<p>Demikian surat pengantar ini dibuat untuk dapat diproses lebih lanjut pada instansi pajak daerah terkait.</p>`
+  },
+  {
+    code: 'SPNPWP',
+    category: 'Pengantar',
+    name: 'Surat Pengantar Pembuatan NPWP',
+    klasifikasi_kode: '970',
+    description: 'Surat pengantar domisili/usaha untuk pendaftaran NPWP di Kantor Pelayanan Pajak.',
+    title: 'SURAT PENGANTAR PEMBUATAN NPWP',
+    extra_fields: [
+      { name: 'status_wajib_pajak', label: 'Jenis Wajib Pajak', type: 'text', required: true, placeholder: 'Contoh: Wajib Pajak Orang Pribadi / Usahawan' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pendaftaran NPWP di KPP Pratama Tuban' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar berdomisili di Desa {{desa}} dan berstatus sebagai <strong>{{status_wajib_pajak}}</strong>.</p>
+<p>Surat pengantar ini diberikan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat pengantar ini dibuat agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SPPAS',
+    category: 'Pengantar',
+    name: 'Surat Pengantar Pembuatan Paspor / PMI',
+    klasifikasi_kode: '560',
+    description: 'Pengantar kependudukan desa untuk permohonan paspor atau calon pekerja migran.',
+    title: 'SURAT PENGANTAR PEMBUATAN PASPOR',
+    extra_fields: [
+      { name: 'tujuan_negara', label: 'Tujuan Keberangkatan / Negara', type: 'text', required: true, placeholder: 'Contoh: Umroh (Arab Saudi) / Pekerja Migran (Malaysia)' },
+      { name: 'keperluan', label: 'Keterangan Tambahan', type: 'text', required: false, placeholder: 'Contoh: Pengajuan Paspor Baru di Kantor Imigrasi' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar-benar warga penduduk Desa {{desa}} yang bermaksud mengurus penerbitan paspor dengan tujuan <strong>{{tujuan_negara}}</strong> ({{keperluan}}).</p>
+<p>Demikian surat pengantar ini dibuat untuk dapat dipergunakan sebagai kelengkapan persyaratan pada Kantor Imigrasi / Disnaker terkait.</p>`
+  },
+  {
+    code: 'SPIK',
+    category: 'Pengantar',
+    name: 'Surat Pengantar Melamar Pekerjaan',
+    klasifikasi_kode: '560',
+    description: 'Surat pengantar resmi desa untuk melamar pekerjaan di perusahaan atau instansi.',
+    title: 'SURAT PENGANTAR MELAMAR PEKERJAAN',
+    extra_fields: [
+      { name: 'nama_perusahaan', label: 'Perusahaan / Instansi Tujuan', type: 'text', required: true, placeholder: 'Contoh: PT Semen Indonesia (Persero) Tbk' },
+      { name: 'posisi_dilamar', label: 'Posisi yang Dilamar', type: 'text', required: true, placeholder: 'Contoh: Operator Produksi / Staf Administrasi' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan adalah benar warga Desa {{desa}} yang berkelakuan baik dan bermaksud melamar pekerjaan pada <strong>{{nama_perusahaan}}</strong> untuk posisi <strong>{{posisi_dilamar}}</strong>.</p>
+<p>Demikian surat pengantar ini dibuat agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SPBN',
+    category: 'Pengantar',
+    name: 'Surat Pengantar Pembukaan Rekening / KUR',
+    klasifikasi_kode: '580',
+    description: 'Surat pengantar domisili/usaha untuk membuka rekening bank atau pengajuan KUR.',
+    title: 'SURAT PENGANTAR PERBANKAN / KUR',
+    extra_fields: [
+      { name: 'nama_bank', label: 'Nama Bank Tujuan', type: 'text', required: true, placeholder: 'Contoh: Bank BRI Unit Palang / Bank Jatim' },
+      { name: 'jenis_layanan', label: 'Jenis Layanan Perbankan', type: 'text', required: true, placeholder: 'Contoh: Pembukaan Rekening Tabungan / Pengajuan KUR Mikro' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Menerangkan bahwa yang bersangkutan benar berdomisili di Desa {{desa}} dan saat ini membutuhkan surat pengantar guna keperluan <strong>{{jenis_layanan}}</strong> pada <strong>{{nama_bank}}</strong>.</p>
+<p>Demikian surat pengantar ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'SPBD',
+    category: 'Pemerintahan',
+    name: 'Surat Permohonan Bantuan / Proposal Desa',
+    klasifikasi_kode: '400',
+    description: 'Surat pengantar permohonan bantuan atau penyampaian proposal kegiatan kepada instansi.',
+    title: 'SURAT PERMOHONAN BANTUAN',
+    extra_fields: [
+      { name: 'kepada_instansi', label: 'Kepada Yth. Instansi', type: 'text', required: true, placeholder: 'Contoh: Bupati Tuban c.q. Kepala Dinas PMD' },
+      { name: 'perihal_bantuan', label: 'Perihal / Jenis Bantuan', type: 'text', required: true, placeholder: 'Contoh: Bantuan Sarana Prasarana Jalan Lingkungan Dusun' },
+      { name: 'uraian_permohonan', label: 'Uraian Singkat Permohonan', type: 'textarea', required: true, placeholder: 'Contoh: Guna mendukung kelancaran mobilitas hasil pertanian warga Desa Ngimbang.' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Dengan ini menyampaikan permohonan bantuan kepada <strong>{{kepada_instansi}}</strong> terkait <strong>{{perihal_bantuan}}</strong>.</p>
+<p>Adapun alasan dan uraian singkat permohonan adalah sebagai berikut: {{uraian_permohonan}}</p>
+<p>Demikian surat permohonan ini kami sampaikan, atas perhatian dan perkenannya kami ucapkan terima kasih.</p>`
+  },
+  {
+    code: 'SKRD',
+    category: 'Pemerintahan',
+    name: 'Surat Keterangan Penugasan Panitia Desa',
+    klasifikasi_kode: '140',
+    description: 'Surat keterangan penugasan/mandat warga atau perangkat sebagai panitia kegiatan desa.',
+    title: 'SURAT KETERANGAN PENUGASAN PANITIA DESA',
+    extra_fields: [
+      { name: 'nama_kegiatan', label: 'Nama Kegiatan / Kepanitiaan', type: 'text', required: true, placeholder: 'Contoh: Panitia Peringatan HUT RI Ke-81 Desa Ngimbang' },
+      { name: 'jabatan_panitia', label: 'Jabatan dalam Panitia', type: 'text', required: true, placeholder: 'Contoh: Ketua / Sekretaris / Koordinator Lapangan' },
+      { name: 'masa_tugas', label: 'Masa Tugas', type: 'text', required: true, placeholder: 'Contoh: 1 Agustus 2026 s/d 31 Agustus 2026' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Dengan ini menerangkan dan menugaskan yang bersangkutan sebagai <strong>{{jabatan_panitia}}</strong> dalam kegiatan <strong>{{nama_kegiatan}}</strong> dengan masa tugas <strong>{{masa_tugas}}</strong>.</p>
+<p>Demikian surat keterangan penugasan ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>`
+  },
+  {
+    code: 'SKKL',
+    category: 'Pemerintahan',
+    name: 'Surat Keterangan Rumah Tidak Layak Huni (RTLH)',
+    klasifikasi_kode: '640',
+    description: 'Menerangkan kondisi rumah tinggal warga untuk program bantuan bedah rumah/RTLH.',
+    title: 'SURAT KETERANGAN KONDISI RUMAH (RTLH)',
+    extra_fields: [
+      { name: 'kondisi_bangunan', label: 'Deskripsi Kondisi Bangunan', type: 'textarea', required: true, placeholder: 'Contoh: Dinding masih gedek/bambu, atap bocor, dan lantai masih tanah.' },
+      { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Pengajuan Program Bantuan Stimulan Perumahan Swadaya (BSPS)' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Berdasarkan hasil peninjauan langsung di lapangan oleh Pemerintah Desa {{desa}}, kondisi rumah tempat tinggal yang bersangkutan dinilai tidak layak huni dengan rincian: <strong>{{kondisi_bangunan}}</strong>.</p>
+<p>Surat keterangan ini diterbitkan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>`
+  },
+  {
+    code: 'BAST',
+    category: 'Pemerintahan',
+    name: 'Berita Acara Serah Terima Administrasi Desa',
+    klasifikasi_kode: '020',
+    description: 'Berita acara serah terima dokumen, berkas, atau bantuan di tingkat desa.',
+    title: 'BERITA ACARA SERAH TERIMA',
+    extra_fields: [
+      { name: 'pihak_penerima', label: 'Nama / Jabatan Penerima', type: 'text', required: true, placeholder: 'Contoh: Sdr. Ahmad Fauzi (Ketua RT 003)' },
+      { name: 'uraian_barang_berkas', label: 'Uraian Berkas / Barang yang Diserahkan', type: 'textarea', required: true, placeholder: 'Contoh: 1 (satu) bundel berkas usulan pembangunan jalan dusun.' }
+    ],
+    body_html: `${KADES_OPENING}
+${CITIZEN_TABLE_BLOCK}
+<p>Pada hari ini telah dilakukan serah terima berkas/barang administrasi desa kepada <strong>{{pihak_penerima}}</strong> dengan rincian: <strong>{{uraian_barang_berkas}}</strong> dalam keadaan lengkap dan baik.</p>
+<p>Demikian berita acara serah terima ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>`
+  }
 ];
 
 function seedTemplates(db) {
