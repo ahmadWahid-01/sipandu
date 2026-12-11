@@ -1,14 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { InstallAppButton } from './InstallAppButton';
+import { useSyncedClock } from '../lib/serverTime';
 
 export function Header({ user, onOpenMobile, onQuickSearch, onOpenProfile }) {
   const [query, setQuery] = useState('');
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const now = useSyncedClock();
 
   const handleSubmit = (e) => {
     e.preventDefault();

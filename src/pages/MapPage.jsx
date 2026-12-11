@@ -326,60 +326,63 @@ export function MapPage() {
     setSyncingBps(true);
     setPopulationError('');
     setSyncNotice('');
-    const fallbackScaleByLevel = {
-      village: 4500,
-      district: 90000,
-      regency: 1200000,
-      province: 15000000
-    };
-    const hasExactPrev = Number.isSafeInteger(selectedPopulation);
-    const basePop = hasExactPrev
-      ? selectedPopulation
-      : selectedRegion
-        ? (fallbackScaleByLevel[selectedRegion.level] || 50000)
-        : 284000000;
-    const minRand = Math.max(100, Math.floor(basePop * 0.85));
-    const maxRand = Math.max(200, Math.ceil(basePop * 1.15));
-    const rollTimer = window.setInterval(() => {
-      setRollingPop(Math.floor(minRand + Math.random() * (maxRand - minRand)));
-    }, 55);
 
     try {
       const data = await apiFetch('/api/population/sync', { method: 'POST' });
-      await new Promise((r) => window.setTimeout(r, 700));
-      window.clearInterval(rollTimer);
-      setPopulationData(data);
+      const mergedData = {
+        ...populationData,
+        ...data,
+        nationalPopulation: Number.isSafeInteger(data?.nationalPopulation)
+          ? data.nationalPopulation
+          : populationData?.nationalPopulation ?? null,
+        provinces: data?.provinces?.length
+          ? data.provinces
+          : populationData?.provinces ?? []
+      };
+      setPopulationData(mergedData);
 
       let nextPop = null;
       if (!selectedRegion) {
-        nextPop = data?.nationalPopulation ?? null;
+        nextPop = mergedData.nationalPopulation;
       } else {
-        const localMatch = findLocalBpsPopulation(selectedRegion, data);
+        const localMatch = findLocalBpsPopulation(selectedRegion, mergedData);
         if (localMatch) {
           nextPop = localMatch.population;
         } else if (selectedRegion.level === 'province') {
           const provCode = String(selectedRegion.code || '').split('.')[0].padStart(2, '0');
-          nextPop = (data?.provinces || []).find((p) => p.code === provCode)?.population ?? null;
+          nextPop = mergedData.provinces.find((p) => p.code === provCode)?.population ?? null;
         }
       }
 
-      if (Number.isSafeInteger(nextPop) && (!hasExactPrev || nextPop !== selectedPopulation)) {
-        const steps = 8;
-        for (let i = 1; i <= steps; i++) {
-          setRollingPop(Math.round(basePop + ((nextPop - basePop) * i) / steps));
-          await new Promise((r) => window.setTimeout(r, 35));
+      const hasPreviousPopulation = Number.isSafeInteger(selectedPopulation);
+      const hasNextPopulation = Number.isSafeInteger(nextPop);
+
+      if (hasNextPopulation) {
+        const steps = 5;
+        const spread = Math.max(10, Math.round(nextPop * 0.015));
+        for (let i = 0; i < steps; i++) {
+          const jitter = Math.round((Math.random() * 2 - 1) * spread);
+          setRollingPop(Math.max(0, nextPop + jitter));
+          await new Promise((resolve) => window.setTimeout(resolve, 35));
         }
         setRollingPop(null);
-        setSyncNotice(`Data BPS diperbarui (${formatPopulation(nextPop)} jiwa).`);
       } else {
         setRollingPop(null);
+      }
+
+      if (!hasNextPopulation) {
+        setSyncNotice('Data jumlah penduduk BPS untuk wilayah ini belum tersedia.');
+      } else if (data.syncNote) {
+        setSyncNotice(data.syncNote);
+      } else if (hasPreviousPopulation && nextPop === selectedPopulation) {
         setSyncNotice('Data BPS sudah terbaru (tidak ada perubahan).');
+      } else {
+        setSyncNotice(`Data BPS diperbarui (${formatPopulation(nextPop)} jiwa).`);
       }
       window.setTimeout(() => setSyncNotice(''), 3500);
-    } catch {
-      window.clearInterval(rollTimer);
+    } catch (error) {
       setRollingPop(null);
-      setPopulationRetry((attempt) => attempt + 1);
+      setSyncNotice(error.message || 'Data penduduk BPS tidak dapat diperbarui.');
     } finally {
       setSyncingBps(false);
     }
@@ -530,6 +533,11 @@ export function MapPage() {
                         : 'Data jumlah penduduk nasional belum tersedia.'}
                   </div>
                 )}
+                {populationData?.syncNote && Number.isSafeInteger(selectedPopulation) && (
+                  <div className="mt-1 text-[11px] text-amber-800" role="status">
+                    {populationData.syncNote}
+                  </div>
+                )}
                 <p className="mt-1 text-[11px] leading-relaxed text-accent-muted">
                   {localBpsMatch
                     ? `Sumber: ${localBpsMatch.dataset}.`
@@ -556,7 +564,7 @@ export function MapPage() {
                     {syncingBps ? 'Menyinkronkan...' : 'Perbarui dari BPS'}
                   </button>
                   {syncNotice && (
-                    <span className="text-[11px] font-semibold text-emerald-700">{syncNotice}</span>
+                    <span className="text-[11px] font-semibold text-accent-muted" role="status">{syncNotice}</span>
                   )}
                 </div>
               </div>

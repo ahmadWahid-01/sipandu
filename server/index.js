@@ -64,9 +64,14 @@ app.use('/api/logs', logsRoutes);
 app.use('/api/population', populationRoutes);
 app.use('/api/superadmin', superadminRoutes);
 
-// Health check
+// Health check & synchronized server time
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', app: 'SIPANDU NGIMBANG' });
+  res.json({ status: 'ok', app: 'SIPANDU NGIMBANG', serverTimeMs: Date.now() });
+});
+
+app.get('/api/time', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.json({ serverTimeMs: Date.now() });
 });
 
 // Serve frontend build in production

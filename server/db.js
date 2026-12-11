@@ -140,6 +140,12 @@ function initSchema() {
       updated_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours'))
     );
 
+    CREATE TABLE IF NOT EXISTS bps_population_cache (
+      id INTEGER PRIMARY KEY CHECK(id = 1),
+      payload_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours'))
+    );
+
     CREATE TABLE IF NOT EXISTS letter_revisions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       letter_id INTEGER NOT NULL,

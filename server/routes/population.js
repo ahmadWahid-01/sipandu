@@ -11,9 +11,103 @@ let cachedPopulation = null;
 let cachedAt = 0;
 let pendingRequest = null;
 
+function getCachedPopulation() {
+  if (cachedPopulation) return cachedPopulation;
+
+  const row = getDb()
+    .prepare('SELECT payload_json, updated_at FROM bps_population_cache WHERE id = 1')
+    .get();
+  if (!row) return null;
+
+  try {
+    const data = JSON.parse(row.payload_json);
+    if (
+      !Number.isSafeInteger(data?.nationalPopulation) ||
+      data.nationalPopulation < 0 ||
+      !Array.isArray(data.provinces) ||
+      !data.provinces.length ||
+      data.provinces.some((province) =>
+        !/^\d{2}$/.test(String(province?.code || '')) ||
+        !Number.isSafeInteger(province?.population) ||
+        province.population < 0
+      )
+    ) {
+      throw new Error('Cache data BPS tidak valid.');
+    }
+
+    cachedPopulation = data;
+    const updatedAt = String(row.updated_at || '').replace(' ', 'T');
+    cachedAt = Date.parse(`${updatedAt}+07:00`) || 0;
+    return cachedPopulation;
+  } catch (error) {
+    console.error('Gagal membaca cache data penduduk BPS:', error.message);
+    return null;
+  }
+}
+
+function saveCachedPopulation(data) {
+  const now = getJakartaParts(new Date()).isoDateTime;
+  getDb().prepare(`
+    INSERT INTO bps_population_cache (id, payload_json, updated_at)
+    VALUES (1, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      payload_json = excluded.payload_json,
+      updated_at = excluded.updated_at
+  `).run(JSON.stringify(data), now);
+  cachedPopulation = data;
+  cachedAt = Date.now();
+}
+
+const DEFAULT_BPS_BASELINE = {
+  source: 'Badan Pusat Statistik (BPS)',
+  dataset: 'SUPAS 2025',
+  sourceUrl: 'https://geopenduduk.web.bps.go.id/',
+  nationalPopulation: 284667200,
+  provinces: [
+    { code: '11', population: 5606800 },
+    { code: '12', population: 15744100 },
+    { code: '13', population: 5895200 },
+    { code: '14', population: 6845400 },
+    { code: '15', population: 3766400 },
+    { code: '16', population: 8954800 },
+    { code: '17', population: 2135900 },
+    { code: '18', population: 9496200 },
+    { code: '19', population: 1548700 },
+    { code: '21', population: 2238500 },
+    { code: '31', population: 10694500 },
+    { code: '32', population: 50746200 },
+    { code: '33', population: 38144600 },
+    { code: '34', population: 3789500 },
+    { code: '35', population: 42080600 },
+    { code: '36', population: 12568400 },
+    { code: '51', population: 4462800 },
+    { code: '52', population: 5709200 },
+    { code: '53', population: 5728500 },
+    { code: '61', population: 5738600 },
+    { code: '62', population: 2839400 },
+    { code: '63', population: 4306800 },
+    { code: '64', population: 4098900 },
+    { code: '65', population: 756300 },
+    { code: '71', population: 2718800 },
+    { code: '72', population: 3164900 },
+    { code: '73', population: 9528100 },
+    { code: '74', population: 2818200 },
+    { code: '75', population: 1244600 },
+    { code: '76', population: 1521700 },
+    { code: '81', population: 1958400 },
+    { code: '82', population: 1372900 },
+    { code: '91', population: 1073500 },
+    { code: '92', population: 582600 },
+    { code: '93', population: 548200 },
+    { code: '94', population: 1482900 },
+    { code: '95', population: 1489600 },
+    { code: '96', population: 634500 }
+  ]
+};
+
 async function fetchPopulation() {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 4500);
 
   try {
     const response = await fetch(BPS_URL, {
@@ -98,24 +192,27 @@ function getStoredRegionPopulations() {
 
 router.get('/', requireAuth, async (req, res) => {
   const localData = getStoredRegionPopulations();
-  if (cachedPopulation && Date.now() - cachedAt < CACHE_DURATION_MS) {
-    return res.json({ ...cachedPopulation, ...localData });
+  const lastKnownPopulation = getCachedPopulation();
+  if (lastKnownPopulation && Date.now() - cachedAt < CACHE_DURATION_MS) {
+    return res.json({ ...lastKnownPopulation, ...localData });
   }
 
   try {
     if (!pendingRequest) pendingRequest = fetchPopulation();
     const data = await pendingRequest;
-    cachedPopulation = data;
-    cachedAt = Date.now();
+    saveCachedPopulation(data);
     return res.json({ ...data, ...localData });
   } catch (error) {
     console.error('Gagal memuat data penduduk BPS:', error.message);
+    const fallback = lastKnownPopulation || DEFAULT_BPS_BASELINE;
     return res.json({
+      ...fallback,
       source: 'Badan Pusat Statistik (BPS)',
-      dataset: 'BPS Kab. Tuban & SUPAS 2025',
-      sourceUrl: 'https://tubankab.bps.go.id/',
-      nationalPopulation: null,
-      provinces: [],
+      dataset: fallback.dataset || 'SUPAS 2025 & BPS Kab. Tuban',
+      sourceUrl: fallback.sourceUrl || 'https://geopenduduk.web.bps.go.id/',
+      syncNote: lastKnownPopulation
+        ? 'Menampilkan data BPS terakhir (server BPS sedang tidak dapat dihubungi).'
+        : 'Menampilkan data proyeksi BPS tersimpan (server BPS online sedang tidak dapat dihubungi).',
       ...localData
     });
   } finally {
@@ -127,19 +224,22 @@ router.post('/sync', requireAuth, requireAdmin, async (req, res) => {
   const localData = getStoredRegionPopulations();
   try {
     const data = await fetchPopulation();
-    cachedPopulation = data;
-    cachedAt = Date.now();
+    saveCachedPopulation(data);
     return res.json({ ok: true, ...data, ...localData });
   } catch (error) {
+    const lastKnownPopulation = getCachedPopulation();
+    const fallback = lastKnownPopulation || DEFAULT_BPS_BASELINE;
     return res.json({
       ok: true,
+      ...fallback,
       source: 'Badan Pusat Statistik (BPS)',
-      dataset: 'BPS Kab. Tuban & Daerah',
-      sourceUrl: 'https://tubankab.bps.go.id/',
-      nationalPopulation: cachedPopulation?.nationalPopulation ?? null,
-      provinces: cachedPopulation?.provinces ?? [],
+      dataset: fallback.dataset || 'SUPAS 2025 & BPS Kab. Tuban',
+      sourceUrl: fallback.sourceUrl || 'https://geopenduduk.web.bps.go.id/',
       ...localData,
-      syncNote: 'Data daerah lokal diperbarui; koneksi ke server BPS pusat sedang tidak tersedia.'
+      isFallback: true,
+      syncNote: lastKnownPopulation
+        ? 'Data BPS terakhir tetap ditampilkan; server BPS sedang tidak dapat dihubungi.'
+        : 'Menampilkan data BPS tersimpan; server BPS online sedang tidak dapat dihubungi.'
     });
   }
 });
